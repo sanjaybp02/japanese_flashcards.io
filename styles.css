@@ -347,3 +347,31 @@ html[data-theme="dark"] .grid-close-btn-center:hover { background: rgba(255,255,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ── Spacing refinements: give each section room to breathe ── */
+html, body { height: auto; min-height: 100dvh; }
+body { justify-content: flex-start; padding-top: max(env(safe-area-inset-top), 20px); padding-bottom: max(env(safe-area-inset-bottom), 28px); }
+.top-row { margin-bottom: 18px; }
+.header { margin-bottom: 20px; }
+.tabs { margin-bottom: 20px; gap: 8px; }
+.progress-wrap { margin-bottom: 20px; }
+.bar-track { margin-bottom: 6px; }
+.card-scene { height: clamp(250px, 64vw, 300px); margin-bottom: 24px; }
+.controls { margin-bottom: 18px; }
+.secondary { margin-bottom: 18px; gap: 12px; }
+.footer { margin-top: 20px; }
+.quiz-container { gap: 8px; }
+@media (hover: none) { #kbd-help-btn { display: none; } }
+@media (max-width: 460px) {
+  .tabs { flex-wrap: nowrap; gap: 6px; width: 100%; max-width: 440px; }
+  .tab-btn { padding: 6px 0; flex: 1 1 0; min-width: 0; min-height: 40px; font-size: .95rem; white-space: nowrap; }
+  .tab-btn .tab-label { display: none; }
+  .tab-btn.active { flex: 3.2 1 0; transform: none; }
+  .tab-btn.active .tab-label { display: inline; font-size: .78rem; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  body { justify-content: center; }
+  .header, .tabs, .top-row, .progress-wrap { margin-bottom: 6px; }
+  .card-scene { height: 160px; margin-bottom: 8px; }
+}
+@media (min-width: 461px) { .card-scene { height: 262px; margin-bottom: 20px; } .header { margin-bottom: 16px; } .tabs, .progress-wrap { margin-bottom: 16px; } }
