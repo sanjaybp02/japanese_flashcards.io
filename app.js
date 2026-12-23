@@ -776,6 +776,7 @@ function render(){
   const card=deck[idx];
   const col=(theme==="dark"?COLORS_DARK:COLORS_LIGHT)[script];
   document.body.style.background=`linear-gradient(135deg,${col.bg} 0%,${col.light} 100%)`;
+  document.documentElement.style.setProperty("--deck-accent", col.accent);
   document.querySelector('meta[name="theme-color"]').content=col.bg;
 
   const kanjiEmoji = KANJI_EMOJIS[card.c] ? ` ${KANJI_EMOJIS[card.c]}` : '';
