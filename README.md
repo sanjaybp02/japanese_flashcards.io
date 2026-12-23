@@ -24,6 +24,7 @@ Works offline once loaded and can be installed to a phone's home screen.
 | `styles.css` | All styling and themes |
 | `app.js` | Card data, app logic, Firebase sync |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA offline support and install metadata |
+| `scripts/make_icons.py` | Regenerates the PNG app icons (needs Pillow + the Zen Maru Gothic Black font) |
 | `firestore.rules` | Per-user Firestore access rules |
 | `tests/app.test.mjs` | Unit tests |
 | `tests/e2e/sync_e2e.py` | Two-device sync test (Playwright, fake Firestore) |

@@ -1,11 +1,4 @@
 <!DOCTYPE html>
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "y0o9tmzlys");
-</script>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -19,14 +12,22 @@
       } catch(e) {}
     })();
   </script>
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "y0o9tmzlys");
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#c0392b" />
+  <meta name="theme-color" content="#F7F2EA" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Japanese Flashcards</title>
-  <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c0392b'/><text x='50' y='71' font-size='58' font-family='sans-serif' fill='white' text-anchor='middle'>あ</text></svg>" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -39,19 +40,16 @@
   <!-- Reusable Toast Notification Container -->
   <div class="toast-container" id="toast-container"></div>
 
-  <!-- Top row: theme toggle, sound toggle, kbd help (left) + mode toggle & auth bar (right) -->
-  <div class="top-row">
-    <div class="top-left-group">
-      <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
-      <button class="top-action-btn" id="sound-toggle-btn" type="button" aria-label="Toggle sound FX" title="Toggle sound FX"></button>
-      <button class="top-action-btn" id="kbd-help-btn" type="button" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (?)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M18 12h.01M8 16h8"/></svg>
-      </button>
-    </div>
-    
-    <div class="top-right-group">
-      <!-- Mode Switcher (Ultra-compact, placed in row beside account button) -->
-      <div class="mode-toggle-compact">
+  <div class="app">
+
+    <!-- Top bar: brand, mode switch, actions, account -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">あ</span>
+        <span class="brand-name">Flash Cards</span>
+      </div>
+
+      <div class="mode-toggle-compact" role="group" aria-label="Study mode">
         <button class="mode-btn active" id="mode-learn-btn" type="button" title="Learn Mode">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span class="mode-micro-label">Learn</span>
@@ -62,110 +60,129 @@
         </button>
       </div>
 
-      <div class="auth-bar" id="auth-bar">
-        <div id="auth-loading" class="auth-loading-wrap">
-          <span class="auth-spinner"><span></span><span></span><span></span></span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="header">
-    <h1>日本語 Flash Cards</h1>
-    <p>Learn Japanese from scratch</p>
-  </div>
-
-  <div class="tabs">
-    <button class="tab-btn active" data-script="hiragana"><span class="tab-glyph">ひ</span><span class="tab-label"> Hiragana</span></button>
-    <button class="tab-btn"        data-script="katakana"><span class="tab-glyph">カ</span><span class="tab-label"> Katakana</span></button>
-    <button class="tab-btn"        data-script="both"><span class="tab-glyph">両</span><span class="tab-label"> Both</span></button>
-    <button class="tab-btn"        data-script="numbers"><span class="tab-glyph">数</span><span class="tab-label"> Numbers</span></button>
-    <button class="tab-btn"        data-script="kanji"><span class="tab-glyph">漢</span><span class="tab-label"> Kanji</span></button>
-  </div>
-
-  <div class="progress-wrap">
-    <div class="progress-labels">
-      <div class="progress-badges">
-        <span id="pos-label">1 / 46</span>
-        <span class="streak-badge" id="streak-badge" style="display:none">🔥 0 streak</span>
-        <button class="due-chip" id="due-chip" type="button" style="display:none" title="Show only cards due for review"></button>
-      </div>
-      <div class="progress-badges">
-        <span class="mastery-badge" id="mastery-badge" style="display:none">🏆 Mastered</span>
-        <span id="known-label">✓ 0 known (0%)</span>
-      </div>
-    </div>
-    <div class="bar-track"><div class="bar-fill" id="pos-bar" style="width:2%"></div></div>
-    <div class="bar-known-track"><div class="bar-known-fill" id="known-bar" style="width:0%"></div></div>
-  </div>
-
-  <div class="card-scene" id="card-scene">
-    <div class="card-inner" id="card-inner">
-      <div class="card-face card-front">
-        <div class="card-badge" id="front-badge"></div>
-        <div class="card-char" id="front-char"></div>
-        <div class="sub-content"><div class="card-hint">Tap to reveal pronunciation</div></div>
-        <div class="known-check" id="front-check" style="display:none">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-      </div>
-      <div class="card-face card-back">
-        <button class="speaker-btn" id="speaker-back" type="button" aria-label="Play pronunciation">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <div class="top-actions">
+        <button class="icon-btn theme-toggle-btn" id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+        <button class="icon-btn top-action-btn" id="sound-toggle-btn" type="button" aria-label="Toggle sound FX" title="Toggle sound FX"></button>
+        <button class="icon-btn top-action-btn" id="kbd-help-btn" type="button" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (?)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M18 12h.01M8 16h8"/></svg>
         </button>
-        <div class="num-badge" id="back-num" style="display:none"></div>
-        <div class="card-badge" id="back-badge">Pronunciation</div>
-        <div class="back-char" id="back-char"></div>
-        
-        <!-- Learn Mode romaji pill -->
-        <div class="sub-content" id="learn-back-content">
-          <div class="romaji-pill" id="romaji-pill"></div>
+        <div class="auth-bar" id="auth-bar">
+          <div id="auth-loading" class="auth-loading-wrap">
+            <span class="auth-spinner"><span></span><span></span><span></span></span>
+          </div>
         </div>
-
-        <!-- Revision Mode interactive 3-choice quiz -->
-        <div class="quiz-container" id="quiz-container" style="display:none"></div>
       </div>
-    </div>
+    </header>
+
+    <!-- Desktop only: deck list -->
+    <aside class="panel panel-decks" id="side-decks" aria-label="Decks"></aside>
+
+    <main class="stage">
+      <div class="tabs">
+        <button class="tab-btn active" data-script="hiragana"><span class="tab-glyph">ひ</span><span class="tab-label"> Hiragana</span></button>
+        <button class="tab-btn"        data-script="katakana"><span class="tab-glyph">カ</span><span class="tab-label"> Katakana</span></button>
+        <button class="tab-btn"        data-script="both"><span class="tab-glyph">両</span><span class="tab-label"> Both</span></button>
+        <button class="tab-btn"        data-script="numbers"><span class="tab-glyph">数</span><span class="tab-label"> Numbers</span></button>
+        <button class="tab-btn"        data-script="kanji"><span class="tab-glyph">漢</span><span class="tab-label"> Kanji</span></button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <div class="progress-badges">
+            <span id="pos-label">1 / 46</span>
+            <span class="streak-badge" id="streak-badge" style="display:none"></span>
+            <button class="due-chip" id="due-chip" type="button" style="display:none" title="Show only cards due for review"></button>
+          </div>
+          <div class="progress-badges">
+            <span class="mastery-badge" id="mastery-badge" style="display:none">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>Mastered
+            </span>
+            <span id="known-label">0 known · 0%</span>
+          </div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="pos-bar" style="width:2%"></div></div>
+        <div class="bar-known-track"><div class="bar-known-fill" id="known-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="card-scene" id="card-scene">
+        <div class="card-inner" id="card-inner">
+          <div class="card-face card-front">
+            <div class="card-badge" id="front-badge"></div>
+            <div class="card-char" id="front-char"></div>
+            <div class="sub-content"><div class="card-hint">Tap to reveal pronunciation</div></div>
+            <div class="known-check" id="front-check" style="display:none">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <button class="speaker-btn" id="speaker-back" type="button" aria-label="Play pronunciation">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+            <div class="num-badge" id="back-num" style="display:none"></div>
+            <div class="known-check" id="back-check" style="display:none">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="card-badge" id="back-badge">Pronunciation</div>
+            <div class="back-char" id="back-char"></div>
+
+            <!-- Learn Mode romaji pill -->
+            <div class="sub-content" id="learn-back-content">
+              <div class="romaji-pill" id="romaji-pill"></div>
+            </div>
+
+            <!-- Revision Mode interactive 3-choice quiz -->
+            <div class="quiz-container" id="quiz-container" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="swipe-hint">← Swipe left / right to navigate →</div>
+
+      <div class="controls">
+        <button class="nav-btn" id="prev-btn" disabled aria-label="Previous card">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="mark-btn" id="mark-btn">Mark Known</button>
+        <button class="nav-btn" id="next-btn" aria-label="Next card">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="secondary">
+        <button class="sec-btn" id="grid-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          Grid
+        </button>
+        <button class="sec-btn" id="shuffle-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+          Shuffle
+        </button>
+        <button class="sec-btn" id="reset-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Reset
+        </button>
+      </div>
+
+      <div class="kbd-hint">← → Navigate &nbsp;·&nbsp; Space / ↑↓ Flip</div>
+    </main>
+
+    <!-- Desktop only: today summary -->
+    <aside class="panel panel-today" id="side-today" aria-label="Today"></aside>
+
+    <footer class="footer">
+      Made with
+      <svg class="footer-heart" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-label="love" role="img"><path d="M12 21s-7.5-4.8-9.8-9.6C.7 8.1 2.6 4.5 6.1 4.5c2.1 0 3.7 1.2 5.9 3.5 2.2-2.3 3.8-3.5 5.9-3.5 3.5 0 5.4 3.6 3.9 6.9C19.5 16.2 12 21 12 21z"/></svg>
+      by
+      <span class="footer-name">sanjay_bp</span>
+      <a class="footer-social" href="https://github.com/sanjaybp02" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.91-.39 2.9-.39.98 0 1.98.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.28 5.7.42.36.78 1.08.78 2.18 0 1.57-.01 2.84-.01 3.23 0 .3.2.66.79.55C20.71 21.39 24 17.08 24 12c0-6.27-5.23-11.5-12-11.5z"/></svg>
+      </a>
+      <a class="footer-social" href="https://www.linkedin.com/in/sanjaybp" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.44-2.14 2.94v5.66H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+      </a>
+    </footer>
   </div>
 
-  <div class="swipe-hint">← Swipe left / right to navigate →</div>
-
-  <div class="controls">
-    <button class="nav-btn" id="prev-btn" disabled aria-label="Previous card">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-    </button>
-    <button class="mark-btn" id="mark-btn">Mark Known</button>
-    <button class="nav-btn" id="next-btn" aria-label="Next card">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-    </button>
-  </div>
-
-  <div class="secondary">
-    <button class="sec-btn" id="grid-btn">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-      Grid
-    </button>
-    <button class="sec-btn" id="shuffle-btn">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="17" x2="9" y2="7"/><line x1="15" y1="7" x2="21" y2="17"/><polyline points="15 3 21 3 21 9"/><line x1="21" y1="3" x2="15" y2="9"/><polyline points="15 21 21 21 21 15"/><line x1="21" y1="21" x2="15" y2="15"/><line x1="3" y1="7" x2="9" y2="17"/></svg>
-      Shuffle
-    </button>
-    <button class="sec-btn" id="reset-btn">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-      Reset
-    </button>
-  </div>
-
-  <div class="kbd-hint">← → Navigate &nbsp;·&nbsp; Space / ↑↓ Flip</div>
-  <div class="footer">
-    Made with ❤️ by
-    <span class="footer-name">sanjay_bp</span>
-    <a class="footer-social" href="https://github.com/sanjaybp02" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.91-.39 2.9-.39.98 0 1.98.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.28 5.7.42.36.78 1.08.78 2.18 0 1.57-.01 2.84-.01 3.23 0 .3.2.66.79.55C20.71 21.39 24 17.08 24 12c0-6.27-5.23-11.5-12-11.5z"/></svg>
-    </a>
-    <a class="footer-social" href="https://www.linkedin.com/in/sanjaybp" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.44-2.14 2.94v5.66H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
-    </a>
-  </div>
   <!-- Login prompt -->
   <div class="login-prompt" id="login-prompt">
     <div class="login-box">
@@ -190,7 +207,9 @@
   <!-- Reset confirmation -->
   <div class="login-prompt" id="reset-prompt">
     <div class="login-box">
-      <div class="lp-icon">↺</div>
+      <div class="lp-icon">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </div>
       <h2 id="reset-modal-title">Reset progress?</h2>
       <p id="reset-modal-desc">This clears every "Known" card in this deck. This can't be undone.</p>
       <div class="modal-actions">
@@ -203,7 +222,9 @@
   <!-- Keyboard Shortcuts Modal -->
   <div class="login-prompt" id="kbd-prompt">
     <div class="login-box">
-      <div class="lp-icon">⌨️</div>
+      <div class="lp-icon">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M18 12h.01M8 16h8"/></svg>
+      </div>
       <h2>Keyboard Shortcuts</h2>
       <div class="kbd-grid">
         <span class="kbd-key">Space</span><span class="kbd-desc">Flip card</span>
@@ -226,13 +247,13 @@
         <h2 id="grid-modal-title">Progress Chart</h2>
         <div class="grid-filter-pills" id="grid-filter-pills">
           <button class="grid-filter-pill active" data-filter="all" type="button">All</button>
-          <button class="grid-filter-pill" data-filter="known" type="button">Mastered ✓</button>
-          <button class="grid-filter-pill" data-filter="unmastered" type="button">Unmastered</button>
+          <button class="grid-filter-pill" data-filter="known" type="button">Mastered</button>
+          <button class="grid-filter-pill" data-filter="unmastered" type="button">To learn</button>
         </div>
       </div>
       <div class="grid-matrix" id="grid-matrix"></div>
       <div class="grid-footer">
-        <span id="grid-stats-label">✓ 0 / 0 Mastered</span>
+        <span id="grid-stats-label">0 / 0 Mastered</span>
         <button class="grid-close-btn-center" id="grid-close-bottom-btn" type="button">Close</button>
       </div>
     </div>

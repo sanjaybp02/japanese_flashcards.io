@@ -119,43 +119,37 @@ const KANJI_EMOJIS = {
   "電":"⚡","食":"🍱","見":"👀"
 };
 
-// bg/light drive the page background gradient; accent is used for
-// text/icons that sit on the (light or dark) card surface, so it
-// needs to stay legible against that surface in each theme.
+// "Washi & Sumi" palette. bg/light are the page paper (constant across decks);
+// accent is the deck colour used for badges, pills, chips and glyph tints, picked
+// to stay legible on the card surface in each theme.
+const PAPER_LIGHT = "#F7F2EA", PAPER_DARK = "#101018";
 const COLORS_LIGHT = {
-  hiragana: { bg:"#c0392b", light:"#e74c3c", accent:"#c0392b" },
-  katakana: { bg:"#1a5276", light:"#2980b9", accent:"#1a5276" },
-  both:     { bg:"#6c3483", light:"#8e44ad", accent:"#6c3483" },
-  numbers:  { bg:"#d35400", light:"#e67e22", accent:"#d35400" },
-  kanji:    { bg:"#117864", light:"#16a085", accent:"#117864" }
+  hiragana: { bg:PAPER_LIGHT, light:PAPER_LIGHT, accent:"#CF3B25" },
+  katakana: { bg:PAPER_LIGHT, light:PAPER_LIGHT, accent:"#2C3E7B" },
+  both:     { bg:PAPER_LIGHT, light:PAPER_LIGHT, accent:"#7A3E8E" },
+  numbers:  { bg:PAPER_LIGHT, light:PAPER_LIGHT, accent:"#9A5B00" },
+  kanji:    { bg:PAPER_LIGHT, light:PAPER_LIGHT, accent:"#23764F" }
 };
-// Near-black with just a whisper of the script's hue, rather than a fully
-// saturated dark gradient — reads as a premium dark UI instead of "murky".
-// The accent color (bright) carries the color identity on badges/pills/icons.
 const COLORS_DARK = {
-  hiragana: { bg:"#170f11", light:"#221216", accent:"#ff6b5b" },
-  katakana: { bg:"#0e1318", light:"#141b22", accent:"#5dade2" },
-  both:     { bg:"#150f18", light:"#1c1420", accent:"#c39bd3" },
-  numbers:  { bg:"#1f130a", light:"#2b1a0d", accent:"#ff9f43" },
-  kanji:    { bg:"#0a1815", light:"#122520", accent:"#2ecc71" }
+  hiragana: { bg:PAPER_DARK, light:PAPER_DARK, accent:"#FF7B62" },
+  katakana: { bg:PAPER_DARK, light:PAPER_DARK, accent:"#93A4FF" },
+  both:     { bg:PAPER_DARK, light:PAPER_DARK, accent:"#D9A2EC" },
+  numbers:  { bg:PAPER_DARK, light:PAPER_DARK, accent:"#F2B45E" },
+  kanji:    { bg:PAPER_DARK, light:PAPER_DARK, accent:"#4FD08E" }
 };
 
 // ─── Theme (light/dark) ────────────────────────────────────────────
 const themeToggleBtn = document.getElementById("theme-toggle-btn");
 let theme = document.documentElement.getAttribute("data-theme") || "light";
 
-const ICON_MOON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" stroke="none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-const ICON_SUN  = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+const ICON_MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const ICON_SUN  = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
 
 function applyTheme(){
   document.documentElement.setAttribute("data-theme", theme);
   themeToggleBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
-  // Inverted on purpose: the button previews the *destination* theme
-  // (dark surface + moon while in light mode, bright surface + sun while in dark mode).
-  themeToggleBtn.style.background = theme === "dark" ? "rgba(255,255,255,.9)" : "rgba(30,30,46,.92)";
-  themeToggleBtn.style.boxShadow  = theme === "dark" ? "0 4px 12px rgba(0,0,0,.15)" : "0 4px 12px rgba(0,0,0,.5)";
+  // The button previews the destination theme: moon while in light mode, sun while in dark mode.
   themeToggleBtn.innerHTML = theme === "dark" ? ICON_SUN : ICON_MOON;
-  themeToggleBtn.style.color = theme === "dark" ? "#f5a623" : "#cfd3e8";
 }
 themeToggleBtn.addEventListener("click", ()=>{
   theme = theme === "dark" ? "light" : "dark";
@@ -170,8 +164,8 @@ const soundToggleBtn = document.getElementById("sound-toggle-btn");
 let soundEnabled = (localStorage.getItem("kana-sound") || "on") === "on";
 let audioCtx = null;
 
-const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
-const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
 
 function updateSoundUI(){
   soundToggleBtn.innerHTML = soundEnabled ? ICON_SOUND_ON : ICON_SOUND_OFF;
@@ -483,12 +477,12 @@ function renderQuizUI() {
       const btn = document.createElement("button");
       btn.className = "quiz-option-btn";
       btn.type = "button";
-      btn.innerHTML = `<span class="quiz-kbd-badge">${index + 1}</span> ${opt.text}`;
+      btn.innerHTML = `<span class="quiz-kbd-badge">${index + 1}</span><span class="quiz-opt-text">${opt.text}</span>`;
       
       if (currentQuiz.answered) {
         btn.disabled = true;
-        if (opt.isCorrect) btn.classList.add("correct");
-        else if (index === currentQuiz.selectedIndex) btn.classList.add("incorrect");
+        if (opt.isCorrect) { btn.classList.add("correct"); btn.insertAdjacentHTML("beforeend", ICON_OK); }
+        else if (index === currentQuiz.selectedIndex) { btn.classList.add("incorrect"); btn.insertAdjacentHTML("beforeend", ICON_NO); }
       } else {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -535,6 +529,7 @@ const cardInner  = document.getElementById("card-inner");
 const frontBadge = document.getElementById("front-badge");
 const frontChar  = document.getElementById("front-char");
 const frontCheck = document.getElementById("front-check");
+const backCheck  = document.getElementById("back-check");
 const backChar   = document.getElementById("back-char");
 const speakerBack  = document.getElementById("speaker-back");
 const backNum    = document.getElementById("back-num");
@@ -572,7 +567,7 @@ function renderGrid(){
   gridModalTitle.textContent = `${title} Progress Chart`;
   const knownInDeck = deck.filter(c => known.has(c.c)).length;
   const kPct = Math.round((knownInDeck / deck.length) * 100);
-  gridStatsLabel.textContent = `✓ ${knownInDeck} / ${deck.length} Mastered (${kPct}%)`;
+  gridStatsLabel.textContent = `${knownInDeck} / ${deck.length} mastered · ${kPct}%`;
 
   // Classic Gojūon 5-column set layout (A, K, S, T, N, H, M, Y, R, W)
   gridMatrix.style.gridTemplateColumns = "repeat(5, 1fr)";
@@ -693,7 +688,7 @@ function saveKnown(){
 // Single account button, top-right: avatar (or initials) with a small
 // sync-status dot. Signed in -> click opens a small dropdown with the
 // email and a Sign out button. Signed out -> click opens the sign-in prompt.
-const ICON_PERSON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+const ICON_PERSON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
 
 function renderAuthBar(){
   authBar.innerHTML = "";
@@ -815,22 +810,70 @@ dueChip.addEventListener("click", () => {
   showToast(dueOnly ? "Showing cards due for review" : "Showing the full deck");
 });
 
+const SVG_ATTR = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const ICON_CLOCK = `<svg ${SVG_ATTR}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+const ICON_FLAME = `<svg ${SVG_ATTR}><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.4 1 2 2 2 0-3-1-5 1-8z"/></svg>`;
+const ICON_OK = `<svg class="quiz-state-icon" ${SVG_ATTR}><path d="m5 12 5 5 9-10"/></svg>`;
+const ICON_NO = `<svg class="quiz-state-icon" ${SVG_ATTR}><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+
+// ─── Desktop side panels (decks list + today summary); hidden by CSS on small screens ───
+const sideDecks = document.getElementById("side-decks");
+const sideToday = document.getElementById("side-today");
+const DECK_ROWS = [
+  ["hiragana","ひ","Hiragana"],["katakana","カ","Katakana"],["both","両","Both"],["numbers","数","Numbers"],["kanji","漢","Kanji"]
+];
+function renderSidePanels(){
+  if(!sideDecks || !sideToday) return;
+  const pal = theme==="dark" ? COLORS_DARK : COLORS_LIGHT;
+  sideDecks.innerHTML = '<h3 class="panel-title">Decks</h3>' + DECK_ROWS.map(([k,g,name])=>{
+    const cards = scriptCards(k);
+    const n = cards.filter(c=>known.has(c.c)).length;
+    const pct = Math.round(n/cards.length*100);
+    return `<button type="button" class="deck-row${k===script?" active":""}" data-deck="${k}" style="--c:${pal[k].accent}">
+      <span class="deck-glyph">${g}</span>
+      <span class="deck-meta"><span class="deck-name">${name}</span><span class="deck-count">${n} / ${cards.length}</span>
+      <span class="deck-bar"><span style="width:${pct}%"></span></span></span></button>`;
+  }).join("");
+  const all = DECK_ROWS.filter(r=>r[0]!=="both").flatMap(r=>scriptCards(r[0]));
+  const allKnown = all.filter(c=>known.has(c.c)).length;
+  const allPct = Math.round(allKnown/all.length*100);
+  const dueTotal = all.filter(c=>isDue(c.c)).length;
+  sideToday.innerHTML = `<h3 class="panel-title">Today</h3>
+    <div class="today-card"><div class="today-num">${dueTotal}</div><div class="today-label">cards due for review</div>
+      <button type="button" class="today-btn" id="side-review-btn"${dueTotal?"":" disabled"}>Review due cards</button></div>
+    <div class="today-card today-ring"><div class="ring" style="--p:${allPct}"><span>${allPct}%</span></div>
+      <div><div class="today-label">mastered overall</div><div class="today-sub">${allKnown} of ${all.length} cards</div></div></div>
+    <div class="today-card"><div class="today-num">${revisionStreak}</div><div class="today-label">quiz streak</div></div>`;
+}
+if(sideDecks) sideDecks.addEventListener("click", e=>{
+  const row = e.target.closest(".deck-row"); if(!row) return;
+  const b = document.querySelector(`.tab-btn[data-script="${row.dataset.deck}"]`); if(b) b.click();
+});
+if(sideToday) sideToday.addEventListener("click", e=>{
+  if(!e.target.closest("#side-review-btn")) return;
+  if(appMode!=="revision") modeRevisionBtn.click();
+  const target = scriptCards(script).some(c=>isDue(c.c)) ? script : (DECK_ROWS.find(r=>r[0]!=="both" && scriptCards(r[0]).some(c=>isDue(c.c)))||[script])[0];
+  if(target!==script){ const b=document.querySelector(`.tab-btn[data-script="${target}"]`); if(b) b.click(); }
+  if(!dueOnly) dueChip.click();
+});
+
 function render(){
   const card=deck[idx];
   const col=(theme==="dark"?COLORS_DARK:COLORS_LIGHT)[script];
-  document.body.style.background=`linear-gradient(135deg,${col.bg} 0%,${col.light} 100%)`;
   document.documentElement.style.setProperty("--deck-accent", col.accent);
   document.querySelector('meta[name="theme-color"]').content=col.bg;
 
   const kanjiEmoji = KANJI_EMOJIS[card.c] ? ` ${KANJI_EMOJIS[card.c]}` : '';
-  frontBadge.style.cssText=`background:${col.accent}20;color:${col.accent}`;
+  frontBadge.style.cssText=`background:${col.accent}1f;color:${col.accent}`;
   frontBadge.textContent = card.n ? "Numbers" : `${card.g} · ${scriptLabel(card.c)}${kanjiEmoji}`;
   frontChar.textContent=card.c;
   frontCheck.style.display=known.has(card.c)?"flex":"none";
+  backCheck.style.display=(known.has(card.c)&&!card.n)?"flex":"none";
 
   backChar.textContent=card.c;
   romajiPill.textContent=`${card.r.toUpperCase()}${kanjiEmoji}`;
   romajiPill.style.background=col.accent;
+  romajiPill.classList.toggle("long", romajiPill.textContent.length > 9);
 
   // Numeral badge (1, 10, 100, ...) sits next to the character on the
   // back only, alongside the romaji answer -- keeps the front a clean
@@ -838,7 +881,7 @@ function render(){
   // 'n' field; hidden otherwise.
   if(card.n){
     backNum.textContent=card.n;
-    backNum.style.cssText=`display:inline-flex;background:${col.accent}18;color:${col.accent}`;
+    backNum.style.cssText=`display:inline-flex;background:${col.accent}1f;color:${col.accent}`;
   } else {
     backNum.style.display="none";
   }
@@ -849,7 +892,7 @@ function render(){
   prevBtn.disabled=idx===0; nextBtn.disabled=idx===deck.length-1;
 
   markBtn.classList.toggle("known",known.has(card.c));
-  markBtn.textContent=known.has(card.c)?"✓ Known":"Mark Known";
+  markBtn.textContent=known.has(card.c)?"Known":"Mark Known";
 
   // Known count/percentage are scoped to characters actually in the
   // current deck, so switching tabs doesn't inflate the count with
@@ -858,7 +901,7 @@ function render(){
   const pct=Math.round(((idx+1)/deck.length)*100);
   const kPct=Math.round((knownInDeck/deck.length)*100);
   posLbl.textContent=`${idx+1} / ${deck.length}`;
-  knownLbl.textContent=`✓ ${knownInDeck} known (${kPct}%)`;
+  knownLbl.textContent=`${knownInDeck} known · ${kPct}%`;
   posBar.style.width=pct+"%"; knownBar.style.width=kPct+"%";
 
   // Mastery badge & celebration trigger
@@ -879,7 +922,7 @@ function render(){
   const dueN = dueCountFor(script);
   if (appMode === "revision" && (dueN > 0 || dueOnly)) {
     dueChip.style.display = "inline-flex";
-    dueChip.textContent = dueOnly ? `⏰ Due only (${deck.length})` : `⏰ ${dueN} due`;
+    dueChip.innerHTML = `${ICON_CLOCK}<span>${dueOnly ? `Due only (${deck.length})` : `${dueN} due`}</span>`;
     dueChip.classList.toggle("on", dueOnly);
   } else {
     dueChip.style.display = "none";
@@ -888,7 +931,7 @@ function render(){
   // Streak badge display
   if (appMode === "revision" && revisionStreak > 0) {
     streakBadge.style.display = "inline-flex";
-    streakBadge.textContent = `🔥 ${revisionStreak} streak`;
+    streakBadge.innerHTML = `${ICON_FLAME}<span>${revisionStreak} streak</span>`;
   } else {
     streakBadge.style.display = "none";
   }
@@ -896,12 +939,14 @@ function render(){
   tabBtns.forEach(b=>{
     const on=b.dataset.script===script;
     b.classList.toggle("active",on); b.style.color=on?col.accent:"";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
   });
   shuffleBtn.classList.toggle("on",shuffled);
   shuffleBtn.style.color=shuffled?col.accent:"";
 
   updateResetModalText();
   renderQuizUI();
+  renderSidePanels();
 }
 
 // ─── Desktop 3D Parallax Tilt ────────────────────────────────────
