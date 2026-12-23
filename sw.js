@@ -1,4 +1,4 @@
-const CACHE = "kana-cards-v1";
+const CACHE = "kana-cards-v2";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const RUNTIME_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "www.gstatic.com"];
@@ -25,7 +25,7 @@ self.addEventListener("fetch", e => {
   if (sameOrigin) {
     // Network-first so deploys show up immediately; cache is the offline fallback.
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req, { cache: "no-cache" }).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return res;
       }).catch(() => caches.match(req).then(r => r || caches.match("index.html")))
