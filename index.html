@@ -890,7 +890,7 @@ function saveLocalKnown(){
 
 let script="hiragana", deck=[...H], idx=0;
 let flipped=false, shuffled=false, known=loadLocalKnown(), animating=false;
-let currentUser=null, unsubSnapshot=null, syncEnabled=false;
+let currentUser=null, unsubSnapshot=null, syncEnabled=(localStorage.getItem("kana-skip-sync") === "true");
 
 // Mode State & Quiz Engine
 let appMode = "learn"; // "learn" | "revision"
@@ -1242,7 +1242,7 @@ document.addEventListener("click", e=>{
 // ─── Auth state ──────────────────────────────────────────────────
 onAuthStateChanged(auth, async user => {
   currentUser = user;
-  syncEnabled = !!user;
+  syncEnabled = !!user || localStorage.getItem("kana-skip-sync") === "true";
   renderAuthBar();
   if(user){
     loginPrompt.classList.remove("visible");
@@ -1289,7 +1289,7 @@ googleLoginBtn.addEventListener("click", async ()=>{
     catch(e2){ console.error("Redirect sign-in also failed:",e2); }
   }
 });
-lpSkipBtn.addEventListener("click",()=>{ loginPrompt.classList.remove("visible"); });
+lpSkipBtn.addEventListener("click",()=>{ loginPrompt.classList.remove("visible"); syncEnabled = true; localStorage.setItem("kana-skip-sync","true"); });
 
 // ─── Render ──────────────────────────────────────────────────────
 const streakBadge = document.getElementById("streak-badge");
