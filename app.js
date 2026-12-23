@@ -1,0 +1,1077 @@
+// ══════════════════════════════════════════════════════════════════
+//  🔧 PASTE YOUR FIREBASE CONFIG HERE (replace all values)
+// ══════════════════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "AIzaSyAmxtYhWSjT1SfqxEyavwVmR0cZQ3MfV3E",
+  authDomain:        "japanese-flashcards-sync.firebaseapp.com",
+  projectId:         "japanese-flashcards-sync",
+  storageBucket:     "japanese-flashcards-sync.firebasestorage.app",
+  messagingSenderId: "156325457880",
+  appId:             "1:156325457880:web:b7bcda32fc685bea814cad"
+};
+// ══════════════════════════════════════════════════════════════════
+
+import { initializeApp }                              from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged }
+                                                      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot }
+                                                      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ─── Card data ───────────────────────────────────────────────────
+const H = [
+  {c:"あ",r:"a",g:"Vowels"},{c:"い",r:"i",g:"Vowels"},{c:"う",r:"u",g:"Vowels"},{c:"え",r:"e",g:"Vowels"},{c:"お",r:"o",g:"Vowels"},
+  {c:"か",r:"ka",g:"K"},{c:"き",r:"ki",g:"K"},{c:"く",r:"ku",g:"K"},{c:"け",r:"ke",g:"K"},{c:"こ",r:"ko",g:"K"},
+  {c:"さ",r:"sa",g:"S"},{c:"し",r:"shi",g:"S"},{c:"す",r:"su",g:"S"},{c:"せ",r:"se",g:"S"},{c:"そ",r:"so",g:"S"},
+  {c:"た",r:"ta",g:"T"},{c:"ち",r:"chi",g:"T"},{c:"つ",r:"tsu",g:"T"},{c:"て",r:"te",g:"T"},{c:"と",r:"to",g:"T"},
+  {c:"な",r:"na",g:"N"},{c:"に",r:"ni",g:"N"},{c:"ぬ",r:"nu",g:"N"},{c:"ね",r:"ne",g:"N"},{c:"の",r:"no",g:"N"},
+  {c:"は",r:"ha",g:"H"},{c:"ひ",r:"hi",g:"H"},{c:"ふ",r:"fu",g:"H"},{c:"へ",r:"he",g:"H"},{c:"ほ",r:"ho",g:"H"},
+  {c:"ま",r:"ma",g:"M"},{c:"み",r:"mi",g:"M"},{c:"む",r:"mu",g:"M"},{c:"め",r:"me",g:"M"},{c:"も",r:"mo",g:"M"},
+  {c:"や",r:"ya",g:"Y"},{c:"ゆ",r:"yu",g:"Y"},{c:"よ",r:"yo",g:"Y"},
+  {c:"ら",r:"ra",g:"R"},{c:"り",r:"ri",g:"R"},{c:"る",r:"ru",g:"R"},{c:"れ",r:"re",g:"R"},{c:"ろ",r:"ro",g:"R"},
+  {c:"わ",r:"wa",g:"W"},{c:"を",r:"wo",g:"W"},{c:"ん",r:"n",g:"N (solo)"}
+];
+const K = [
+  {c:"ア",r:"a",g:"Vowels"},{c:"イ",r:"i",g:"Vowels"},{c:"ウ",r:"u",g:"Vowels"},{c:"エ",r:"e",g:"Vowels"},{c:"オ",r:"o",g:"Vowels"},
+  {c:"カ",r:"ka",g:"K"},{c:"キ",r:"ki",g:"K"},{c:"ク",r:"ku",g:"K"},{c:"ケ",r:"ke",g:"K"},{c:"コ",r:"ko",g:"K"},
+  {c:"サ",r:"sa",g:"S"},{c:"シ",r:"shi",g:"S"},{c:"ス",r:"su",g:"S"},{c:"セ",r:"se",g:"S"},{c:"ソ",r:"so",g:"S"},
+  {c:"タ",r:"ta",g:"T"},{c:"チ",r:"chi",g:"T"},{c:"ツ",r:"tsu",g:"T"},{c:"テ",r:"te",g:"T"},{c:"ト",r:"to",g:"T"},
+  {c:"ナ",r:"na",g:"N"},{c:"ニ",r:"ni",g:"N"},{c:"ヌ",r:"nu",g:"N"},{c:"ネ",r:"ne",g:"N"},{c:"ノ",r:"no",g:"N"},
+  {c:"ハ",r:"ha",g:"H"},{c:"ヒ",r:"hi",g:"H"},{c:"フ",r:"fu",g:"H"},{c:"ヘ",r:"he",g:"H"},{c:"ホ",r:"ho",g:"H"},
+  {c:"マ",r:"ma",g:"M"},{c:"ミ",r:"mi",g:"M"},{c:"ム",r:"mu",g:"M"},{c:"メ",r:"me",g:"M"},{c:"モ",r:"mo",g:"M"},
+  {c:"ヤ",r:"ya",g:"Y"},{c:"ユ",r:"yu",g:"Y"},{c:"ヨ",r:"yo",g:"Y"},
+  {c:"ラ",r:"ra",g:"R"},{c:"リ",r:"ri",g:"R"},{c:"ル",r:"ru",g:"R"},{c:"レ",r:"re",g:"R"},{c:"ロ",r:"ro",g:"R"},
+  {c:"ワ",r:"wa",g:"W"},{c:"ヲ",r:"wo",g:"W"},{c:"ン",r:"n",g:"N (solo)"}
+];
+const N = [
+  {c:"一",r:"ichi",g:"Ones",n:"1"},{c:"二",r:"ni",g:"Ones",n:"2"},{c:"三",r:"san",g:"Ones",n:"3"},
+  {c:"四",r:"yon",g:"Ones",n:"4"},{c:"五",r:"go",g:"Ones",n:"5"},{c:"六",r:"roku",g:"Ones",n:"6"},
+  {c:"七",r:"nana",g:"Ones",n:"7"},{c:"八",r:"hachi",g:"Ones",n:"8"},{c:"九",r:"kyuu",g:"Ones",n:"9"},
+  {c:"十",r:"juu",g:"Tens",n:"10"},
+  {c:"百",r:"hyaku",g:"Hundreds",n:"100"},
+  {c:"千",r:"sen",g:"Thousands",n:"1000"}
+];
+const KJ = [
+  // Nature & Elements
+  {c:"日",r:"nichi, hi · sun/day",g:"Nature"},
+  {c:"月",r:"tsuki, getsu · moon/month",g:"Nature"},
+  {c:"木",r:"ki, moku · tree/wood",g:"Nature"},
+  {c:"水",r:"mizu, sui · water",g:"Nature"},
+  {c:"火",r:"hi, ka · fire",g:"Nature"},
+  {c:"土",r:"tsuchi, to · soil/earth",g:"Nature"},
+  {c:"金",r:"kane, kin · gold/money",g:"Nature"},
+  {c:"天",r:"ten, ama · heaven/sky",g:"Nature"},
+  {c:"空",r:"sora, kuu · sky/empty",g:"Nature"},
+  {c:"雨",r:"ame, u · rain",g:"Nature"},
+  {c:"山",r:"yama, san · mountain",g:"Nature"},
+  {c:"川",r:"kawa, sen · river",g:"Nature"},
+  {c:"田",r:"ta, den · rice field",g:"Nature"},
+  // People & Body
+  {c:"人",r:"hito, jin · person",g:"People"},
+  {c:"女",r:"onna, jo · woman",g:"People"},
+  {c:"男",r:"otoko, dan · man",g:"People"},
+  {c:"子",r:"ko, shi · child",g:"People"},
+  {c:"目",r:"me, moku · eye",g:"Body"},
+  {c:"口",r:"kuchi, kou · mouth",g:"Body"},
+  {c:"手",r:"te, shu · hand",g:"Body"},
+  {c:"足",r:"ashi, soku · foot/leg",g:"Body"},
+  // Time & Directions
+  {c:"年",r:"toshi, nen · year",g:"Time"},
+  {c:"上",r:"ue, jou · up/above",g:"Directions"},
+  {c:"下",r:"shita, ka · down/below",g:"Directions"},
+  {c:"中",r:"naka, chuu · inside/middle",g:"Directions"},
+  {c:"大",r:"oo, dai · big",g:"Concepts"},
+  {c:"小",r:"chii, shou · small",g:"Concepts"},
+  {c:"左",r:"hidari, sa · left",g:"Directions"},
+  {c:"右",r:"migi, u · right",g:"Directions"},
+  {c:"東",r:"higashi, tou · east",g:"Directions"},
+  {c:"西",r:"nishi, sei · west",g:"Directions"},
+  {c:"南",r:"minami, nan · south",g:"Directions"},
+  {c:"北",r:"kita, hoku · north",g:"Directions"},
+  // Daily Life & Actions
+  {c:"本",r:"hon, moto · book/origin",g:"Daily Life"},
+  {c:"生",r:"nama, sei · life/birth",g:"Daily Life"},
+  {c:"先",r:"saki, sen · ahead/previous",g:"Daily Life"},
+  {c:"学",r:"manabu, gaku · study",g:"Daily Life"},
+  {c:"校",r:"kou · school",g:"Daily Life"},
+  {c:"車",r:"kuruma, sha · car/wheel",g:"Daily Life"},
+  {c:"電",r:"den · electricity",g:"Daily Life"},
+  {c:"食",r:"taberu, shoku · eat/food",g:"Actions"},
+  {c:"見",r:"miru, ken · see/look",g:"Actions"}
+];
+
+const KANJI_EMOJIS = {
+  "日":"☀️","月":"🌙","木":"🌳","水":"💧","火":"🔥","土":"🪴","金":"🪙","天":"☁️","空":"🌌","雨":"🌧️",
+  "山":"⛰️","川":"🌊","田":"🌾","人":"👤","女":"👩","男":"👨","子":"👶","目":"👁️","口":"👄","手":"✋",
+  "足":"🦶","年":"📅","上":"⬆️","下":"⬇️","中":"🎯","大":"🐘","小":"🐭","左":"⬅️","右":"➡️",
+  "東":"🌅","西":"🌇","南":"🏝️","北":"❄️","本":"📖","生":"🌱","先":"⏩","学":"🎓","校":"🏫","車":"🚗",
+  "電":"⚡","食":"🍱","見":"👀"
+};
+
+// bg/light drive the page background gradient; accent is used for
+// text/icons that sit on the (light or dark) card surface, so it
+// needs to stay legible against that surface in each theme.
+const COLORS_LIGHT = {
+  hiragana: { bg:"#c0392b", light:"#e74c3c", accent:"#c0392b" },
+  katakana: { bg:"#1a5276", light:"#2980b9", accent:"#1a5276" },
+  both:     { bg:"#6c3483", light:"#8e44ad", accent:"#6c3483" },
+  numbers:  { bg:"#d35400", light:"#e67e22", accent:"#d35400" },
+  kanji:    { bg:"#117864", light:"#16a085", accent:"#117864" }
+};
+// Near-black with just a whisper of the script's hue, rather than a fully
+// saturated dark gradient — reads as a premium dark UI instead of "murky".
+// The accent color (bright) carries the color identity on badges/pills/icons.
+const COLORS_DARK = {
+  hiragana: { bg:"#170f11", light:"#221216", accent:"#ff6b5b" },
+  katakana: { bg:"#0e1318", light:"#141b22", accent:"#5dade2" },
+  both:     { bg:"#150f18", light:"#1c1420", accent:"#c39bd3" },
+  numbers:  { bg:"#1f130a", light:"#2b1a0d", accent:"#ff9f43" },
+  kanji:    { bg:"#0a1815", light:"#122520", accent:"#2ecc71" }
+};
+
+// ─── Theme (light/dark) ────────────────────────────────────────────
+const themeToggleBtn = document.getElementById("theme-toggle-btn");
+let theme = document.documentElement.getAttribute("data-theme") || "light";
+
+const ICON_MOON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" stroke="none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const ICON_SUN  = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", theme);
+  themeToggleBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  // Inverted on purpose: the button previews the *destination* theme
+  // (dark surface + moon while in light mode, bright surface + sun while in dark mode).
+  themeToggleBtn.style.background = theme === "dark" ? "rgba(255,255,255,.9)" : "rgba(30,30,46,.92)";
+  themeToggleBtn.style.boxShadow  = theme === "dark" ? "0 4px 12px rgba(0,0,0,.15)" : "0 4px 12px rgba(0,0,0,.5)";
+  themeToggleBtn.innerHTML = theme === "dark" ? ICON_SUN : ICON_MOON;
+  themeToggleBtn.style.color = theme === "dark" ? "#f5a623" : "#cfd3e8";
+}
+themeToggleBtn.addEventListener("click", ()=>{
+  theme = theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("kana-theme", theme); } catch(e){}
+  applyTheme();
+  render();
+});
+applyTheme();
+
+// ─── Sound FX Engine (Web Audio API) ──────────────────────────────
+const soundToggleBtn = document.getElementById("sound-toggle-btn");
+let soundEnabled = (localStorage.getItem("kana-sound") || "on") === "on";
+let audioCtx = null;
+
+const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+
+function updateSoundUI(){
+  soundToggleBtn.innerHTML = soundEnabled ? ICON_SOUND_ON : ICON_SOUND_OFF;
+  soundToggleBtn.title = soundEnabled ? "Mute sound FX" : "Enable sound FX";
+  soundToggleBtn.setAttribute("aria-label", soundToggleBtn.title);
+}
+soundToggleBtn.addEventListener("click", ()=>{
+  soundEnabled = !soundEnabled;
+  try { localStorage.setItem("kana-sound", soundEnabled ? "on" : "off"); } catch(e){}
+  updateSoundUI();
+  showToast(soundEnabled ? "Sound enabled" : "Sound muted", soundEnabled ? "🔊" : "🔇");
+});
+updateSoundUI();
+
+function playFX(type) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === "flip") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(60, now + 0.04);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.start(now); osc.stop(now + 0.04);
+    } else if (type === "correct") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now); osc.stop(now + 0.22);
+    } else if (type === "incorrect") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.linearRampToValueAtTime(110, now + 0.15);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    }
+  } catch(e){}
+}
+
+// ─── Toast System ────────────────────────────────────────────────
+const toastContainer = document.getElementById("toast-container");
+function showToast(message, icon = "") {
+  const toast = document.createElement("div");
+  toast.className = "toast-pill";
+  toast.innerHTML = `${icon ? `<span>${icon}</span>` : ''}<span>${message}</span>`;
+  toastContainer.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add("toast-out");
+    setTimeout(() => toast.remove(), 250);
+  }, 2200);
+}
+
+// ─── Confetti Fireworks Engine ────────────────────────────────────
+const confettiCanvas = document.getElementById("confetti-canvas");
+const ctx = confettiCanvas.getContext("2d");
+let confettiParticles = [];
+let confettiAnimationId = null;
+
+function resizeConfetti() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeConfetti);
+resizeConfetti();
+
+function triggerConfetti() {
+  const colors = ["#2ecc71", "#e74c3c", "#3498db", "#f1c40f", "#9b59b6", "#e67e22"];
+  for (let i = 0; i < 75; i++) {
+    confettiParticles.push({
+      x: confettiCanvas.width / 2 + (Math.random() * 80 - 40),
+      y: confettiCanvas.height / 2 + (Math.random() * 40 - 20),
+      vx: (Math.random() - 0.5) * 12,
+      vy: Math.random() * -12 - 4,
+      size: Math.random() * 7 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      rotation: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.2
+    });
+  }
+  if (!confettiAnimationId) animateConfetti();
+}
+
+function animateConfetti() {
+  ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  confettiParticles.forEach((p, idx) => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.35;
+    p.alpha -= 0.015; p.rotation += p.vRot;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.alpha);
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+    ctx.restore();
+    if (p.alpha <= 0 || p.y > confettiCanvas.height) {
+      confettiParticles.splice(idx, 1);
+    }
+  });
+  if (confettiParticles.length > 0) {
+    confettiAnimationId = requestAnimationFrame(animateConfetti);
+  } else {
+    confettiAnimationId = null;
+  }
+}
+
+// ─── Keyboard Modal Handling ─────────────────────────────────────
+const kbdHelpBtn = document.getElementById("kbd-help-btn");
+const kbdPrompt = document.getElementById("kbd-prompt");
+const kbdCloseBtn = document.getElementById("kbd-close-btn");
+
+kbdHelpBtn.addEventListener("click", () => kbdPrompt.classList.add("visible"));
+kbdCloseBtn.addEventListener("click", () => kbdPrompt.classList.remove("visible"));
+kbdPrompt.addEventListener("click", (e) => {
+  if (e.target === kbdPrompt) kbdPrompt.classList.remove("visible");
+});
+
+// ─── State ───────────────────────────────────────────────────────
+const LOCAL_STORAGE_KEY = "kana-known-cards";
+
+function loadLocalKnown(){
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if(raw) return new Set(JSON.parse(raw));
+  } catch(e){ console.warn("Failed to load local known cards", e); }
+  return new Set();
+}
+
+function saveLocalKnown(){
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([...known]));
+  } catch(e){ console.warn("Failed to save local known cards", e); }
+}
+
+// Spaced repetition (Leitner boxes): srs[char] = {s: box 0-5, d: due timestamp, t: last review}.
+// Only quiz answers in Revision mode update it; "known" stays a separate manual flag.
+const SRS_KEY = "kana-srs";
+const SRS_DAYS = [0, 1, 3, 7, 14, 30];
+const SRS_RETRY_MS = 10 * 60 * 1000;
+function loadLocalSrs(){
+  try {
+    const raw = localStorage.getItem(SRS_KEY);
+    if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object") return o; }
+  } catch(e){ console.warn("Failed to load SRS data", e); }
+  return {};
+}
+function saveLocalSrs(){
+  try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); }
+  catch(e){ console.warn("Failed to save SRS data", e); }
+}
+function mergeSrs(a, b){
+  const out = {...(a||{})};
+  for(const [c, e] of Object.entries(b||{})){
+    if(!out[c] || (e.t||0) > (out[c].t||0)) out[c] = e;
+  }
+  return out;
+}
+function recordSrs(ch, correct){
+  const now = Date.now();
+  const prev = srs[ch] ? srs[ch].s : -1;
+  const box = correct ? Math.min(prev + 1, SRS_DAYS.length - 1) : 0;
+  const wait = correct ? SRS_DAYS[box] * 86400000 : SRS_RETRY_MS;
+  srs[ch] = { s: box, d: now + Math.max(wait, correct ? 3600000 : 0), t: now };
+}
+function isDue(ch){ const e = srs[ch]; return !!e && e.d <= Date.now(); }
+function scriptCards(s){
+  return s==="hiragana"?[...H]:s==="katakana"?[...K]:s==="numbers"?[...N]:s==="kanji"?[...KJ]:[...H,...K];
+}
+function dueCountFor(s){ return scriptCards(s).filter(c=>isDue(c.c)).length; }
+
+let script="hiragana", deck=[...H], idx=0;
+let flipped=false, shuffled=false, known=loadLocalKnown(), animating=false;
+let srs=loadLocalSrs(), dueOnly=false;
+let currentUser=null, unsubSnapshot=null, syncEnabled=(localStorage.getItem("kana-skip-sync") === "true");
+
+// Mode State & Quiz Engine
+let appMode = "learn"; // "learn" | "revision"
+let currentQuiz = null; // { options: [{text, isCorrect}], answered: false, selectedIndex: null }
+let revisionStreak = 0;
+let masteredDecks = new Set();
+
+const modeLearnBtn = document.getElementById("mode-learn-btn");
+const modeRevisionBtn = document.getElementById("mode-revision-btn");
+const quizContainer = document.getElementById("quiz-container");
+const learnBackContent = document.getElementById("learn-back-content");
+const backBadge = document.getElementById("back-badge");
+
+function generateQuizOptions(card) {
+  const correctText = card.r.toUpperCase();
+  const pool = deck.length >= 3 ? deck : [...H, ...K, ...KJ, ...N];
+  const distractors = [];
+  const usedTexts = new Set([correctText]);
+  
+  const shuffledPool = shuffleArr(pool);
+  for (const item of shuffledPool) {
+    const itemText = item.r.toUpperCase();
+    if (!usedTexts.has(itemText)) {
+      usedTexts.add(itemText);
+      distractors.push(itemText);
+      if (distractors.length === 2) break;
+    }
+  }
+  
+  const options = shuffleArr([
+    { text: correctText, isCorrect: true },
+    ...distractors.map(text => ({ text, isCorrect: false }))
+  ]);
+  
+  return { options, answered: false, selectedIndex: null };
+}
+
+function selectQuizOption(index) {
+  if (!currentQuiz || currentQuiz.answered) return;
+  currentQuiz.answered = true;
+  currentQuiz.selectedIndex = index;
+  
+  const selectedOpt = currentQuiz.options[index];
+  recordSrs(deck[idx].c, selectedOpt.isCorrect);
+  saveKnown();
+  if (selectedOpt.isCorrect) {
+    revisionStreak++;
+    playFX("correct");
+    const card = deck[idx];
+    if (!known.has(card.c)) {
+      known.add(card.c);
+      saveKnown();
+      celebrateKnown();
+    }
+    vibrate(15);
+    if (revisionStreak > 0 && revisionStreak % 5 === 0) {
+      showToast(`${revisionStreak} Quiz Streak!`, "🔥");
+      triggerConfetti();
+    }
+  } else {
+    revisionStreak = 0;
+    playFX("incorrect");
+    vibrate([30, 40, 30]);
+  }
+  render();
+}
+
+function renderQuizUI() {
+  if (appMode === "revision") {
+    learnBackContent.style.display = "none";
+    quizContainer.style.display = "flex";
+    backBadge.textContent = "Select Correct Answer";
+    
+    // Completely remove speaker button in Revision mode
+    speakerBack.style.display = "none";
+    if (deck[idx].n) backNum.style.display = "inline-flex"; else backNum.style.display = "none";
+
+    if (!currentQuiz) {
+      currentQuiz = generateQuizOptions(deck[idx]);
+    }
+
+    quizContainer.innerHTML = "";
+    currentQuiz.options.forEach((opt, index) => {
+      const btn = document.createElement("button");
+      btn.className = "quiz-option-btn";
+      btn.type = "button";
+      btn.innerHTML = `<span class="quiz-kbd-badge">${index + 1}</span> ${opt.text}`;
+      
+      if (currentQuiz.answered) {
+        btn.disabled = true;
+        if (opt.isCorrect) btn.classList.add("correct");
+        else if (index === currentQuiz.selectedIndex) btn.classList.add("incorrect");
+      } else {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectQuizOption(index);
+        });
+      }
+      quizContainer.appendChild(btn);
+    });
+  } else {
+    // Learn mode
+    quizContainer.style.display = "none";
+    learnBackContent.style.display = "flex";
+    speakerBack.style.display = "flex";
+    backBadge.textContent = (script === "kanji" || KANJI_EMOJIS[deck[idx].c]) ? "Meaning & Reading" : "Pronunciation";
+  }
+}
+
+modeLearnBtn.addEventListener("click", () => {
+  if (appMode === "learn") return;
+  appMode = "learn";
+  if(dueOnly){ dueOnly = false; deck = buildDeck(script, shuffled); idx = 0; flipped = false; }
+  document.body.classList.remove("mode-revision-active");
+  modeLearnBtn.classList.add("active");
+  modeRevisionBtn.classList.remove("active");
+  currentQuiz = null;
+  render();
+});
+
+modeRevisionBtn.addEventListener("click", () => {
+  if (appMode === "revision") return;
+  appMode = "revision";
+  document.body.classList.add("mode-revision-active");
+  modeRevisionBtn.classList.add("active");
+  modeLearnBtn.classList.remove("active");
+  currentQuiz = null;
+  render();
+});
+
+// ─── DOM ─────────────────────────────────────────────────────────
+const authBar    = document.getElementById("auth-bar");
+const authLoad   = document.getElementById("auth-loading");
+const cardScene  = document.getElementById("card-scene");
+const cardInner  = document.getElementById("card-inner");
+const frontBadge = document.getElementById("front-badge");
+const frontChar  = document.getElementById("front-char");
+const frontCheck = document.getElementById("front-check");
+const backChar   = document.getElementById("back-char");
+const speakerBack  = document.getElementById("speaker-back");
+const backNum    = document.getElementById("back-num");
+const romajiPill = document.getElementById("romaji-pill");
+const posLbl     = document.getElementById("pos-label");
+const knownLbl   = document.getElementById("known-label");
+const posBar     = document.getElementById("pos-bar");
+const knownBar   = document.getElementById("known-bar");
+const prevBtn    = document.getElementById("prev-btn");
+const nextBtn    = document.getElementById("next-btn");
+const markBtn    = document.getElementById("mark-btn");
+const shuffleBtn = document.getElementById("shuffle-btn");
+const resetBtn   = document.getElementById("reset-btn");
+const tabBtns    = document.querySelectorAll(".tab-btn");
+const loginPrompt    = document.getElementById("login-prompt");
+const googleLoginBtn = document.getElementById("google-login-btn");
+const lpSkipBtn      = document.getElementById("lp-skip-btn");
+const resetPrompt      = document.getElementById("reset-prompt");
+const resetCancelBtn   = document.getElementById("reset-cancel-btn");
+const resetConfirmBtn  = document.getElementById("reset-confirm-btn");
+const resetModalTitle  = document.getElementById("reset-modal-title");
+const resetModalDesc   = document.getElementById("reset-modal-desc");
+const gridBtn            = document.getElementById("grid-btn");
+const gridPrompt         = document.getElementById("grid-prompt");
+const gridCloseBottomBtn = document.getElementById("grid-close-bottom-btn");
+const gridMatrix         = document.getElementById("grid-matrix");
+const gridModalTitle     = document.getElementById("grid-modal-title");
+const gridStatsLabel     = document.getElementById("grid-stats-label");
+
+// ─── Helpers ─────────────────────────────────────────────────────
+let gridFilterMode = "all";
+
+function renderGrid(){
+  const title = getDeckTitle();
+  gridModalTitle.textContent = `${title} Progress Chart`;
+  const knownInDeck = deck.filter(c => known.has(c.c)).length;
+  const kPct = Math.round((knownInDeck / deck.length) * 100);
+  gridStatsLabel.textContent = `✓ ${knownInDeck} / ${deck.length} Mastered (${kPct}%)`;
+
+  // Classic Gojūon 5-column set layout (A, K, S, T, N, H, M, Y, R, W)
+  gridMatrix.style.gridTemplateColumns = "repeat(5, 1fr)";
+
+  gridMatrix.innerHTML = "";
+  const showRomaji = appMode === "learn";
+  let renderedTiles = 0;
+  deck.forEach((card, index) => {
+    const isKnown = known.has(card.c);
+    if (gridFilterMode === "known" && !isKnown) return;
+    if (gridFilterMode === "unmastered" && isKnown) return;
+    renderedTiles++;
+
+    const isCurrent = (index === idx);
+    const tile = document.createElement("div");
+    tile.className = `grid-tile ${isKnown ? "known" : ""} ${isCurrent ? "current-card" : ""}`;
+    
+    // Determine sub-label hint: Number numeral, Kanji English concept hint with Emoji, or Kana romaji
+    let subLabel = "";
+    if (card.n) {
+      subLabel = card.n;
+    } else if (script === "kanji" || KJ.some(k => k.c === card.c)) {
+      const emoji = KANJI_EMOJIS[card.c] || "💡";
+      const parts = card.r.split("·");
+      const meaning = parts.length > 1 ? parts[1].trim() : parts[0].trim();
+      subLabel = `${emoji} ${meaning}`;
+    } else {
+      subLabel = card.r.split(',')[0];
+    }
+
+    tile.title = `${card.c}${showRomaji ? ` (${card.r.toUpperCase()})` : ''} - ${isKnown ? "Mastered" : "Unmastered"}${isCurrent ? " (Active Card)" : ""}`;
+    tile.innerHTML = `
+      ${isKnown ? '<span class="grid-tile-check">✓</span>' : ''}
+      <span class="grid-tile-char">${card.c}</span>
+      ${showRomaji ? `<span class="grid-tile-romaji">${subLabel}</span>` : ''}
+    `;
+    tile.addEventListener("click", () => {
+      idx = index;
+      flipped = false;
+      currentQuiz = null;
+      render();
+      gridPrompt.classList.remove("visible");
+      playFX("flip");
+    });
+    gridMatrix.appendChild(tile);
+  });
+
+  if (renderedTiles === 0) {
+    gridMatrix.style.gridTemplateColumns = "1fr";
+    gridMatrix.innerHTML = `<div style="text-align:center; padding: 24px 12px; color: #94a3b8; font-size: 0.85rem; font-weight: 500;">No characters match the selected filter "${gridFilterMode}".</div>`;
+  }
+}
+function getDeckTitle(){
+  if(script==="hiragana") return "Hiragana";
+  if(script==="katakana") return "Katakana";
+  if(script==="both") return "Hiragana & Katakana";
+  if(script==="numbers") return "Numbers";
+  if(script==="kanji") return "Kanji";
+  return "Deck";
+}
+function updateResetModalText(){
+  const title = getDeckTitle();
+  if(resetModalTitle) resetModalTitle.textContent = `Reset ${title} Progress?`;
+  if(resetModalDesc) resetModalDesc.textContent = `This will clear all marked "Known" cards in the ${title} deck. This action cannot be undone.`;
+}
+function shuffleArr(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function buildDeck(s,sh){
+  let base=scriptCards(s);
+  if(dueOnly){ const due=base.filter(c=>isDue(c.c)); if(due.length) base=due; else dueOnly=false; }
+  return sh?shuffleArr(base):base;
+}
+function scriptLabel(ch){
+  if(script==="kanji") return "Kanji";
+  if(script!=="both") return script.charAt(0).toUpperCase()+script.slice(1);
+  return H.some(x=>x.c===ch)?"Hiragana":"Katakana";
+}
+
+// ─── Firestore sync ──────────────────────────────────────────────
+function userDocRef(uid){ return doc(db,"users",uid,"progress","known"); }
+
+function subscribeKnown(uid){
+  if(unsubSnapshot) unsubSnapshot();
+  unsubSnapshot = onSnapshot(userDocRef(uid), snap => {
+    if(snap.exists()){
+      const remoteCards = snap.data().cards || [];
+      known = new Set(remoteCards);
+      srs = mergeSrs(srs, snap.data().srs);
+      saveLocalKnown(); saveLocalSrs();
+      render();
+    } else {
+      known = new Set();
+      saveLocalKnown();
+      render();
+    }
+  }, err => console.warn("Snapshot error",err));
+}
+
+function progressPayload(cards){ return { cards: [...cards], srs, updatedAt: Date.now() }; }
+
+async function saveKnown(){
+  saveLocalKnown(); saveLocalSrs();
+  if(!currentUser) return;
+  try {
+    await setDoc(userDocRef(currentUser.uid), progressPayload(known));
+  } catch(e){ console.warn("Save error",e); }
+}
+
+// ─── Auth UI ─────────────────────────────────────────────────────
+// Single account button, top-right: avatar (or initials) with a small
+// sync-status dot. Signed in -> click opens a small dropdown with the
+// email and a Sign out button. Signed out -> click opens the sign-in prompt.
+const ICON_PERSON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+
+function renderAuthBar(){
+  authBar.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "account-wrap";
+
+  const btn = document.createElement("button");
+  btn.className = "account-btn"; btn.type = "button";
+
+  if(currentUser){
+    btn.setAttribute("aria-label","Account menu");
+    if(currentUser.photoURL){
+      const img = document.createElement("img");
+      img.src = currentUser.photoURL; img.alt = "";
+      btn.appendChild(img);
+    } else {
+      const initials = document.createElement("span");
+      initials.className = "initials";
+      const src = currentUser.displayName || currentUser.email || "?";
+      initials.textContent = src.trim().charAt(0).toUpperCase();
+      btn.appendChild(initials);
+    }
+    const menu = document.createElement("div");
+    menu.className = "account-menu";
+    const email = document.createElement("div");
+    email.className = "menu-email";
+    email.textContent = currentUser.email || currentUser.displayName || "";
+    const signOutBtn = document.createElement("button");
+    signOutBtn.className = "menu-signout-btn";
+    signOutBtn.textContent = "Sign out";
+    signOutBtn.addEventListener("click", ()=>{ menu.classList.remove("open"); signOut(auth); });
+    menu.appendChild(email);
+    menu.appendChild(signOutBtn);
+
+    btn.addEventListener("click", e=>{ e.stopPropagation(); menu.classList.toggle("open"); });
+
+    // The sync dot sits OUTSIDE .account-btn (as a sibling in the wrapper),
+    // not inside it -- .account-btn has overflow:hidden to clip the avatar
+    // photo into a circle, which was also clipping the dot since it's
+    // positioned to poke past the button's own edge.
+    const dot = document.createElement("span");
+    dot.className = "sync-dot";
+    dot.title = `Cloud Sync Active (${currentUser.email || "Signed in"})`;
+
+    wrap.appendChild(btn);
+    wrap.appendChild(dot);
+    wrap.appendChild(menu);
+  } else {
+    btn.setAttribute("aria-label","Sign in to sync");
+    btn.innerHTML = ICON_PERSON;
+    const dot = document.createElement("span");
+    dot.className = "sync-dot offline";
+    dot.title = "Offline / Signed Out (Tap to sign in and sync)";
+    wrap.appendChild(btn);
+    wrap.appendChild(dot);
+    btn.addEventListener("click", ()=>{ loginPrompt.classList.add("visible"); });
+  }
+
+  authBar.appendChild(wrap);
+}
+document.addEventListener("click", e=>{
+  const menu = document.querySelector(".account-menu.open");
+  if(menu && !menu.contains(e.target) && !e.target.closest(".account-btn")) menu.classList.remove("open");
+});
+
+// ─── Auth state ──────────────────────────────────────────────────
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+  syncEnabled = !!user || localStorage.getItem("kana-skip-sync") === "true";
+  renderAuthBar();
+  if(user){
+    loginPrompt.classList.remove("visible");
+    // Merge local offline cards with remote Firestore cards on sign-in without overwriting remote progress
+    try {
+      const snap = await getDoc(userDocRef(user.uid));
+      if (snap.exists()) {
+        const remoteCards = snap.data().cards || [];
+        const localCards = [...known];
+        const merged = new Set([...localCards, ...remoteCards]);
+        known = merged;
+        const remoteSrs = snap.data().srs || {};
+        srs = mergeSrs(srs, remoteSrs);
+        saveLocalKnown(); saveLocalSrs();
+        if (merged.size > remoteCards.length || JSON.stringify(srs) !== JSON.stringify(remoteSrs)) {
+          await setDoc(userDocRef(user.uid), progressPayload(merged));
+        }
+      } else if (known.size > 0 || Object.keys(srs).length > 0) {
+        await setDoc(userDocRef(user.uid), progressPayload(known));
+      }
+      render();
+    } catch(e){
+      console.warn("Error merging known cards on login", e);
+    }
+    subscribeKnown(user.uid);
+  } else {
+    if(unsubSnapshot){ unsubSnapshot(); unsubSnapshot=null; }
+  }
+  markBtn.disabled = false;
+});
+
+// Complete a pending redirect-based sign-in, if one is in progress
+// (the user gets sent back here after signing in on Google's page).
+getRedirectResult(auth).catch(e => console.warn("Redirect sign-in error",e));
+
+googleLoginBtn.addEventListener("click", async ()=>{
+  const provider = new GoogleAuthProvider();
+  try {
+    await signInWithPopup(auth, provider);
+  } catch(e){
+    // Popups are unreliable on many mobile browsers (blocked outright, or
+    // storage partitioned between the popup and the opener so the signed-in
+    // session never actually persists) -- redirect is the reliable fallback.
+    console.warn("Popup sign-in failed, falling back to redirect:",e);
+    try { await signInWithRedirect(auth, provider); }
+    catch(e2){ console.error("Redirect sign-in also failed:",e2); }
+  }
+});
+lpSkipBtn.addEventListener("click",()=>{ loginPrompt.classList.remove("visible"); syncEnabled = true; localStorage.setItem("kana-skip-sync","true"); });
+
+// ─── Render ──────────────────────────────────────────────────────
+const streakBadge = document.getElementById("streak-badge");
+const masteryBadge = document.getElementById("mastery-badge");
+const dueChip = document.getElementById("due-chip");
+dueChip.addEventListener("click", () => {
+  dueOnly = !dueOnly;
+  deck = buildDeck(script, shuffled);
+  idx = 0; flipped = false; currentQuiz = null; render();
+  showToast(dueOnly ? "Showing cards due for review" : "Showing the full deck");
+});
+
+function render(){
+  const card=deck[idx];
+  const col=(theme==="dark"?COLORS_DARK:COLORS_LIGHT)[script];
+  document.body.style.background=`linear-gradient(135deg,${col.bg} 0%,${col.light} 100%)`;
+  document.querySelector('meta[name="theme-color"]').content=col.bg;
+
+  const kanjiEmoji = KANJI_EMOJIS[card.c] ? ` ${KANJI_EMOJIS[card.c]}` : '';
+  frontBadge.style.cssText=`background:${col.accent}20;color:${col.accent}`;
+  frontBadge.textContent = card.n ? "Numbers" : `${card.g} · ${scriptLabel(card.c)}${kanjiEmoji}`;
+  frontChar.textContent=card.c;
+  frontCheck.style.display=known.has(card.c)?"flex":"none";
+
+  backChar.textContent=card.c;
+  romajiPill.textContent=`${card.r.toUpperCase()}${kanjiEmoji}`;
+  romajiPill.style.background=col.accent;
+
+  // Numeral badge (1, 10, 100, ...) sits next to the character on the
+  // back only, alongside the romaji answer -- keeps the front a clean
+  // guess-the-character prompt. Only the Numbers deck's cards have an
+  // 'n' field; hidden otherwise.
+  if(card.n){
+    backNum.textContent=card.n;
+    backNum.style.cssText=`display:inline-flex;background:${col.accent}18;color:${col.accent}`;
+  } else {
+    backNum.style.display="none";
+  }
+
+  cardInner.style.transform = "";
+  cardInner.classList.toggle("flipped",flipped);
+  prevBtn.style.color=col.accent; nextBtn.style.color=col.accent;
+  prevBtn.disabled=idx===0; nextBtn.disabled=idx===deck.length-1;
+
+  markBtn.classList.toggle("known",known.has(card.c));
+  markBtn.textContent=known.has(card.c)?"✓ Known":"Mark Known";
+
+  // Known count/percentage are scoped to characters actually in the
+  // current deck, so switching tabs doesn't inflate the count with
+  // known cards from a different script.
+  const knownInDeck = deck.filter(c=>known.has(c.c)).length;
+  const pct=Math.round(((idx+1)/deck.length)*100);
+  const kPct=Math.round((knownInDeck/deck.length)*100);
+  posLbl.textContent=`${idx+1} / ${deck.length}`;
+  knownLbl.textContent=`✓ ${knownInDeck} known (${kPct}%)`;
+  posBar.style.width=pct+"%"; knownBar.style.width=kPct+"%";
+
+  // Mastery badge & celebration trigger
+  const isMastered = knownInDeck === deck.length && deck.length > 0;
+  masteryBadge.style.display = isMastered ? "inline-flex" : "none";
+  if (isMastered) {
+    if (!masteredDecks.has(script)) {
+      masteredDecks.add(script);
+      triggerConfetti();
+      playFX("correct");
+      showToast(`${getDeckTitle()} Mastered! 🏆`, "🎉");
+    }
+  } else {
+    masteredDecks.delete(script);
+  }
+
+  // Due-for-review chip (spaced repetition), Revision mode only
+  const dueN = dueCountFor(script);
+  if (appMode === "revision" && (dueN > 0 || dueOnly)) {
+    dueChip.style.display = "inline-flex";
+    dueChip.textContent = dueOnly ? `⏰ Due only (${deck.length})` : `⏰ ${dueN} due`;
+    dueChip.classList.toggle("on", dueOnly);
+  } else {
+    dueChip.style.display = "none";
+  }
+
+  // Streak badge display
+  if (appMode === "revision" && revisionStreak > 0) {
+    streakBadge.style.display = "inline-flex";
+    streakBadge.textContent = `🔥 ${revisionStreak} streak`;
+  } else {
+    streakBadge.style.display = "none";
+  }
+
+  tabBtns.forEach(b=>{
+    const on=b.dataset.script===script;
+    b.classList.toggle("active",on); b.style.color=on?col.accent:"";
+  });
+  shuffleBtn.classList.toggle("on",shuffled);
+  shuffleBtn.style.color=shuffled?col.accent:"";
+
+  updateResetModalText();
+  renderQuizUI();
+}
+
+// ─── Desktop 3D Parallax Tilt ────────────────────────────────────
+cardScene.addEventListener("mousemove", e => {
+  if (window.matchMedia("(hover: hover)").matches && !flipped && !animating) {
+    const rect = cardScene.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    cardInner.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
+  }
+});
+cardScene.addEventListener("mouseleave", () => {
+  if (!flipped) {
+    cardInner.style.transform = "";
+  }
+});
+
+// ─── Navigate ────────────────────────────────────────────────────
+function goTo(dir){
+  if(animating)return;
+  const next=idx+dir;
+  if(next<0||next>=deck.length)return;
+  animating=true;
+  cardInner.classList.add("animating");
+  setTimeout(()=>{
+    flipped=false; idx=next; currentQuiz=null; render();
+    cardInner.classList.remove("animating");
+    setTimeout(()=>{animating=false;},50);
+  },180);
+}
+
+function vibrate(pattern){
+  try { if(navigator.vibrate) navigator.vibrate(pattern); } catch(e){}
+}
+
+// ─── Pronunciation (Web Speech API) ────────────────────────────────
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel(); // stop any utterance already playing
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ja-JP"; u.rate = 0.8;
+  speechSynthesis.speak(u);
+}
+function speakerClick(btn){
+  return e=>{
+    e.stopPropagation();
+    speak(deck[idx].c);
+    btn.classList.remove("speaking"); void btn.offsetWidth; btn.classList.add("speaking");
+  };
+}
+speakerBack.addEventListener("click", speakerClick(speakerBack));
+
+// ─── Touch swipe ─────────────────────────────────────────────────
+let tx=0,ty=0,tt=0,touchHandled=false;
+cardScene.addEventListener("touchstart",e=>{
+  if(e.target.closest(".speaker-btn") || e.target.closest(".quiz-container")) return;
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now();
+},{passive:true});
+cardScene.addEventListener("touchend",e=>{
+  if(e.target.closest(".speaker-btn") || e.target.closest(".quiz-container")) return;
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty, dt=Date.now()-tt;
+  if(dt<300&&Math.abs(dx)<10&&Math.abs(dy)<10){
+    touchHandled=true; e.preventDefault();
+    flipped=!flipped; playFX("flip"); render();
+  } else if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<500){
+    touchHandled=true; e.preventDefault();
+    goTo(dx<0?1:-1);
+  }
+},{passive:false});
+
+// ─── Button events ───────────────────────────────────────────────
+// Mobile browsers fire a synthetic click after touchend; touchHandled
+// (plus the preventDefault above) stops that from double-toggling the flip.
+cardScene.addEventListener("click",e=>{
+  if(e.target.closest(".speaker-btn") || e.target.closest(".quiz-container")) return;
+  if(touchHandled){ touchHandled=false; return; }
+  flipped=!flipped; playFX("flip"); render();
+});
+prevBtn.addEventListener("click",()=>goTo(-1));
+nextBtn.addEventListener("click",()=>goTo(1));
+
+function celebrateKnown(){
+  markBtn.classList.remove("pop"); frontCheck.classList.remove("pop");
+  // force reflow so the animation can re-trigger on rapid toggles
+  void markBtn.offsetWidth;
+  markBtn.classList.add("pop"); frontCheck.classList.add("pop");
+  setTimeout(()=>{ markBtn.classList.remove("pop"); frontCheck.classList.remove("pop"); },350);
+}
+
+markBtn.addEventListener("click",()=>{
+  const card = deck[idx];
+  const nowKnown = !known.has(card.c);
+  if(known.has(card.c)) known.delete(card.c); else known.add(card.c);
+  render();
+  if(nowKnown) {
+    celebrateKnown();
+    playFX("correct");
+    vibrate(15);
+  }
+  saveKnown();
+
+  if(!currentUser && !syncEnabled){
+    loginPrompt.classList.add("visible");
+  }
+});
+
+shuffleBtn.addEventListener("click",()=>{
+  shuffled=!shuffled; deck=buildDeck(script,shuffled);
+  idx=0;flipped=false;currentQuiz=null;render();
+  showToast(shuffled ? "Deck shuffled 🔀" : "Original order restored");
+});
+
+resetBtn.addEventListener("click",()=>{
+  updateResetModalText();
+  resetPrompt.classList.add("visible");
+});
+resetCancelBtn.addEventListener("click",()=>{
+  resetPrompt.classList.remove("visible");
+});
+resetPrompt.addEventListener("click",(e)=>{
+  if(e.target === resetPrompt) resetPrompt.classList.remove("visible");
+});
+resetConfirmBtn.addEventListener("click",()=>{
+  resetPrompt.classList.remove("visible");
+  idx=0;flipped=false;
+  deck.forEach(c => { known.delete(c.c); delete srs[c.c]; });
+  currentQuiz=null;revisionStreak=0;masteredDecks.delete(script);
+  deck=buildDeck(script,shuffled);
+  saveLocalKnown(); saveLocalSrs();
+  render();
+  showToast(`${getDeckTitle()} progress reset`, "↺");
+  if(currentUser) saveKnown();
+});
+
+// Grid Modal Listeners
+gridBtn.addEventListener("click", () => {
+  renderGrid();
+  gridPrompt.classList.add("visible");
+});
+gridCloseBottomBtn.addEventListener("click", () => gridPrompt.classList.remove("visible"));
+gridPrompt.addEventListener("click", (e) => {
+  if (e.target === gridPrompt) gridPrompt.classList.remove("visible");
+});
+
+const gridFilterPills = document.querySelectorAll(".grid-filter-pill");
+gridFilterPills.forEach(pill => {
+  pill.addEventListener("click", () => {
+    gridFilterPills.forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    gridFilterMode = pill.getAttribute("data-filter");
+    renderGrid();
+  });
+});
+
+window.addEventListener("storage", e => {
+  if(e.key === LOCAL_STORAGE_KEY){
+    known = loadLocalKnown();
+    render();
+  } else if(e.key === SRS_KEY){
+    srs = loadLocalSrs();
+    render();
+  }
+});
+tabBtns.forEach(b=>b.addEventListener("click",()=>{
+  script=b.dataset.script; deck=buildDeck(script,shuffled);
+  idx=0;flipped=false;currentQuiz=null;render();
+}));
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT" || e.target.tagName==="TEXTAREA") return;
+  if(e.key==="Escape"){
+    resetPrompt.classList.remove("visible");
+    kbdPrompt.classList.remove("visible");
+    loginPrompt.classList.remove("visible");
+    gridPrompt.classList.remove("visible");
+    return;
+  }
+  const isModalOpen = document.querySelector(".login-prompt.visible") !== null;
+  if (isModalOpen) return;
+
+  if(e.key==="ArrowRight")goTo(1);
+  if(e.key==="ArrowLeft")goTo(-1);
+  if(e.key===" "||e.key==="ArrowUp"||e.key==="ArrowDown"){
+    e.preventDefault();
+    flipped=!flipped;
+    playFX("flip");
+    render();
+  }
+  if(e.key.toLowerCase()==="k" || e.key.toLowerCase()==="m"){
+    markBtn.click();
+  }
+  if(e.key.toLowerCase()==="g"){
+    renderGrid();
+    gridPrompt.classList.toggle("visible");
+  }
+  if(e.key.toLowerCase()==="s"){
+    if (appMode === "learn" || flipped) {
+      speak(deck[idx].c);
+    }
+  }
+  if(e.key==="?"){
+    kbdPrompt.classList.toggle("visible");
+  }
+  if(appMode==="revision" && flipped && currentQuiz && !currentQuiz.answered){
+    if(e.key==="1") selectQuizOption(0);
+    if(e.key==="2") selectQuizOption(1);
+    if(e.key==="3") selectQuizOption(2);
+  }
+});
+
+// ─── Init ────────────────────────────────────────────────────────
+render();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(e => console.warn("Service worker registration failed", e));
+  });
+}

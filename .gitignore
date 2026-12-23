@@ -1,2 +1,5 @@
 .firebase/
 node_modules/
+.claude-terminal
+*.mp4
+recordings/

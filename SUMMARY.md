@@ -1,5 +1,11 @@
 # Japanese Flashcards — Project Summary / Handoff Doc
 
+> **Update (Dec 2026):** the app is no longer a single file. Markup is `index.html`, styles `styles.css`, logic `app.js`;
+> PWA files are `sw.js`, `manifest.webmanifest`, `icons/`. Revision mode now drives a spaced-repetition schedule
+> (`srs` map, synced in the same Firestore doc as `cards`). Unit tests read `app.js`. Anything below that says
+> "single-file" or points at inline CSS/JS in `index.html` is out of date.
+
+
 This file exists so work on this project can continue in a different AI
 assistant or a fresh session without losing context. It captures the
 current state, architecture, decisions made, and — importantly — the

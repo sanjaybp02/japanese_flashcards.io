@@ -14,13 +14,23 @@
       "**/node_modules/**",
       ".github/**",
       "README.md",
-      "SECURITY.md"
+      "SECURITY.md",
+      "SUMMARY.md",
+      "*.pdf",
+      "*.mp4",
+      "recordings/**",
+      "scripts/**",
+      "tests/**",
+      "package*.json"
     ],
     "headers": [
       {
-        "source": "**/*.html",
+        "source": "**/*.@(html|js|css|webmanifest)",
         "headers": [
-          { "key": "Cache-Control", "value": "no-cache, max-age=0" }
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, max-age=0"
+          }
         ]
       }
     ]

@@ -2,15 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-// Read index.html and evaluate JS context with a mock DOM environment
-const htmlContent = fs.readFileSync('index.html', 'utf8');
-const scriptMatch = htmlContent.match(/<script type="module">([\s\S]*?)<\/script>/);
-
-if (!scriptMatch) {
-  throw new Error("Could not find <script type=\"module\"> block in index.html");
-}
-
-let jsCode = scriptMatch[1];
+// Read the app script and evaluate it in a mock DOM environment
+let jsCode = fs.readFileSync('app.js', 'utf8');
 
 // Strip out Firebase imports and initialization for standalone unit testing
 jsCode = jsCode.replace(/import\s+[\s\S]*?from\s+['"].*?['"];?/g, '');
@@ -103,7 +96,8 @@ const evaluator = new Function(
   return {
     H, K, N, KJ, KANJI_EMOJIS, COLORS_LIGHT, COLORS_DARK,
     generateQuizOptions, shuffleArr, buildDeck, scriptLabel, getDeckTitle,
-    renderGrid
+    renderGrid,
+    recordSrs, mergeSrs, isDue, dueCountFor, getSrs: () => srs
   };
   `
 );
@@ -511,6 +505,48 @@ describe('Japanese Flashcards Unit & Integration Tests', () => {
         assert.equal(quiz.options.filter(o => o.isCorrect).length, 1);
         assert.equal(quiz.options.find(o => o.isCorrect).text, card.r.toUpperCase());
       });
+    });
+  });
+
+  describe('12. Spaced Repetition (Leitner boxes)', () => {
+    it('correct answers climb boxes up to the cap and schedule later due dates', () => {
+      const srs = env.getSrs();
+      const day = 86400000;
+      env.recordSrs('あ', true);
+      assert.equal(srs['あ'].s, 0);
+      env.recordSrs('あ', true);
+      assert.equal(srs['あ'].s, 1);
+      for (let i = 0; i < 10; i++) env.recordSrs('あ', true);
+      assert.equal(srs['あ'].s, 5);
+      assert.ok(srs['あ'].d - Date.now() > 29 * day, 'top box should be ~30 days out');
+    });
+
+    it('a wrong answer drops the card back to box 0 and makes it due again within minutes', () => {
+      const srs = env.getSrs();
+      env.recordSrs('い', true); env.recordSrs('い', true);
+      env.recordSrs('い', false);
+      assert.equal(srs['い'].s, 0);
+      assert.ok(srs['い'].d - Date.now() <= 10 * 60 * 1000 + 50);
+    });
+
+    it('isDue and dueCountFor only count reviewed cards whose date has passed', () => {
+      const srs = env.getSrs();
+      assert.equal(env.isDue('ア'), false, 'never-reviewed card is not due');
+      srs['ア'] = { s: 1, d: Date.now() - 1000, t: Date.now() - 5000 };
+      assert.equal(env.isDue('ア'), true);
+      srs['イ'] = { s: 1, d: Date.now() + 100000, t: Date.now() };
+      assert.equal(env.isDue('イ'), false);
+      assert.ok(env.dueCountFor('katakana') >= 1);
+    });
+
+    it('mergeSrs keeps the most recently reviewed entry per card', () => {
+      const merged = env.mergeSrs(
+        { う: { s: 1, d: 1, t: 100 }, え: { s: 2, d: 2, t: 500 } },
+        { う: { s: 3, d: 3, t: 200 }, え: { s: 0, d: 4, t: 50 }, お: { s: 1, d: 5, t: 10 } }
+      );
+      assert.equal(merged['う'].s, 3);
+      assert.equal(merged['え'].s, 2);
+      assert.equal(merged['お'].s, 1);
     });
   });
 });
