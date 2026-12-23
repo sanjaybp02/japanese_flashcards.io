@@ -27,7 +27,7 @@ jsCode = jsCode.replace(/const db\s*=[\s\S]*?;/g, 'const db = {};');
 function createMockElement(id = '') {
   return {
     id,
-    style: {},
+    style: { setProperty() {} },
     dataset: { script: 'hiragana' },
     classList: {
       add: () => {},
