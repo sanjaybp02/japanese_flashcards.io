@@ -1,6 +1,5 @@
-// ══════════════════════════════════════════════════════════════════
-//  🔧 PASTE YOUR FIREBASE CONFIG HERE (replace all values)
-// ══════════════════════════════════════════════════════════════════
+// Firebase web config. These are public client identifiers (not secrets); access is restricted
+// by HTTP referrer in Google Cloud Console and by firestore.rules.
 const firebaseConfig = {
   apiKey:            "AIzaSyAmxtYhWSjT1SfqxEyavwVmR0cZQ3MfV3E",
   authDomain:        "japanese-flashcards-sync.firebaseapp.com",
@@ -9,17 +8,26 @@ const firebaseConfig = {
   messagingSenderId: "156325457880",
   appId:             "1:156325457880:web:b7bcda32fc685bea814cad"
 };
-// ══════════════════════════════════════════════════════════════════
 
-import { initializeApp }                              from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged }
-                                                      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot }
-                                                      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const app  = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db   = getFirestore(app);
+// Firebase is loaded lazily so the cards still work if the CDN is blocked or offline.
+let fb = null;
+async function loadFirebase(){
+  const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [appM, authM, fsM] = await Promise.all([
+    import(base + "firebase-app.js"),
+    import(base + "firebase-auth.js"),
+    import(base + "firebase-firestore.js")
+  ]);
+  const app = appM.initializeApp(firebaseConfig);
+  let db;
+  try {
+    db = fsM.initializeFirestore(app, { localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentMultipleTabManager() }) });
+  } catch(e){
+    console.warn("Offline persistence unavailable, using memory cache", e);
+    db = fsM.getFirestore(app);
+  }
+  fb = { auth: authM.getAuth(app), db, ...authM, ...fsM };
+}
 
 // ─── Card data ───────────────────────────────────────────────────
 const H = [
@@ -304,9 +312,47 @@ function loadLocalKnown(){
   return new Set();
 }
 
+// kmeta[char] = {k: 1 known | 0 unknown, t: last change time}. The timestamps (including "unknown"
+// tombstones) let devices merge by newest change, so a reset or un-mark on one device is not
+// undone by a stale copy on another. `known` is always derived from it.
+const KMETA_KEY = "kana-known-meta";
+function loadLocalKmeta(){
+  let meta = {};
+  try {
+    const raw = localStorage.getItem(KMETA_KEY);
+    if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object") meta = o; }
+  } catch(e){ console.warn("Failed to load known metadata", e); }
+  for(const c of loadLocalKnown()) if(!meta[c]) meta[c] = { k: 1, t: 0 };
+  return meta;
+}
+function knownFromMeta(meta){ return new Set(Object.keys(meta).filter(c => meta[c].k === 1)); }
+function setKnown(ch, on){
+  if(on) known.add(ch); else known.delete(ch);
+  kmeta[ch] = { k: on ? 1 : 0, t: Date.now() };
+}
+function mergeKm(a, b){
+  const out = {...(a||{})};
+  for(const [c, e] of Object.entries(b||{})){
+    const cur = out[c];
+    if(!cur || (e.t||0) > (cur.t||0) || ((e.t||0) === (cur.t||0) && e.k > cur.k)) out[c] = e;
+  }
+  return out;
+}
+function kmFromDoc(d){
+  const km = {};
+  if(!d) return km;
+  for(const c of d.cards || []) km[c] = { k: 1, t: 0 };
+  return mergeKm(km, d.km);
+}
+function sameEntry(a, b){ return !!a && !!b && a.k === b.k && a.t === b.t && a.s === b.s && a.d === b.d; }
+function changedEntries(local, remote){
+  return Object.fromEntries(Object.entries(local).filter(([c, v]) => !sameEntry(v, (remote||{})[c])));
+}
+
 function saveLocalKnown(){
   try {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([...known]));
+    localStorage.setItem(KMETA_KEY, JSON.stringify(kmeta));
   } catch(e){ console.warn("Failed to save local known cards", e); }
 }
 
@@ -347,7 +393,8 @@ function scriptCards(s){
 function dueCountFor(s){ return scriptCards(s).filter(c=>isDue(c.c)).length; }
 
 let script="hiragana", deck=[...H], idx=0;
-let flipped=false, shuffled=false, known=loadLocalKnown(), animating=false;
+let kmeta=loadLocalKmeta(), known=knownFromMeta(kmeta);
+let flipped=false, shuffled=false, animating=false;
 let srs=loadLocalSrs(), dueOnly=false;
 let currentUser=null, unsubSnapshot=null, syncEnabled=(localStorage.getItem("kana-skip-sync") === "true");
 
@@ -400,7 +447,7 @@ function selectQuizOption(index) {
     playFX("correct");
     const card = deck[idx];
     if (!known.has(card.c)) {
-      known.add(card.c);
+      setKnown(card.c, true);
       saveKnown();
       celebrateKnown();
     }
@@ -608,33 +655,38 @@ function scriptLabel(ch){
 }
 
 // ─── Firestore sync ──────────────────────────────────────────────
-function userDocRef(uid){ return doc(db,"users",uid,"progress","known"); }
+function userDocRef(uid){ return fb.doc(fb.db,"users",uid,"progress","known"); }
+
+// What the server last told us; used to send only the entries that differ.
+let lastRemote = { km: {}, srs: {} };
 
 function subscribeKnown(uid){
   if(unsubSnapshot) unsubSnapshot();
-  unsubSnapshot = onSnapshot(userDocRef(uid), snap => {
-    if(snap.exists()){
-      const remoteCards = snap.data().cards || [];
-      known = new Set(remoteCards);
-      srs = mergeSrs(srs, snap.data().srs);
-      saveLocalKnown(); saveLocalSrs();
-      render();
-    } else {
-      known = new Set();
-      saveLocalKnown();
-      render();
-    }
+  unsubSnapshot = fb.onSnapshot(userDocRef(uid), snap => {
+    const data = snap.exists() ? snap.data() : null;
+    const remoteKm = kmFromDoc(data), remoteSrs = (data && data.srs) || {};
+    lastRemote = { km: remoteKm, srs: remoteSrs };
+    kmeta = mergeKm(kmeta, remoteKm);
+    known = knownFromMeta(kmeta);
+    srs = mergeSrs(srs, remoteSrs);
+    saveLocalKnown(); saveLocalSrs();
+    render();
+    pushLocalChanges();
   }, err => console.warn("Snapshot error",err));
 }
 
-function progressPayload(cards){ return { cards: [...cards], srs, updatedAt: Date.now() }; }
-
-async function saveKnown(){
-  saveLocalKnown(); saveLocalSrs();
-  if(!currentUser) return;
+async function pushLocalChanges(){
+  if(!currentUser || !fb) return;
+  const km = changedEntries(kmeta, lastRemote.km), s = changedEntries(srs, lastRemote.srs);
+  if(!Object.keys(km).length && !Object.keys(s).length) return;
   try {
-    await setDoc(userDocRef(currentUser.uid), progressPayload(known));
+    await fb.setDoc(userDocRef(currentUser.uid), { km, srs: s, cards: [...known], updatedAt: Date.now() }, { merge: true });
   } catch(e){ console.warn("Save error",e); }
+}
+
+function saveKnown(){
+  saveLocalKnown(); saveLocalSrs();
+  return pushLocalChanges();
 }
 
 // ─── Auth UI ─────────────────────────────────────────────────────
@@ -672,7 +724,7 @@ function renderAuthBar(){
     const signOutBtn = document.createElement("button");
     signOutBtn.className = "menu-signout-btn";
     signOutBtn.textContent = "Sign out";
-    signOutBtn.addEventListener("click", ()=>{ menu.classList.remove("open"); signOut(auth); });
+    signOutBtn.addEventListener("click", ()=>{ menu.classList.remove("open"); fb.signOut(fb.auth); });
     menu.appendChild(email);
     menu.appendChild(signOutBtn);
 
@@ -708,54 +760,45 @@ document.addEventListener("click", e=>{
 });
 
 // ─── Auth state ──────────────────────────────────────────────────
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
-  syncEnabled = !!user || localStorage.getItem("kana-skip-sync") === "true";
-  renderAuthBar();
-  if(user){
-    loginPrompt.classList.remove("visible");
-    // Merge local offline cards with remote Firestore cards on sign-in without overwriting remote progress
-    try {
-      const snap = await getDoc(userDocRef(user.uid));
-      if (snap.exists()) {
-        const remoteCards = snap.data().cards || [];
-        const localCards = [...known];
-        const merged = new Set([...localCards, ...remoteCards]);
-        known = merged;
-        const remoteSrs = snap.data().srs || {};
-        srs = mergeSrs(srs, remoteSrs);
-        saveLocalKnown(); saveLocalSrs();
-        if (merged.size > remoteCards.length || JSON.stringify(srs) !== JSON.stringify(remoteSrs)) {
-          await setDoc(userDocRef(user.uid), progressPayload(merged));
-        }
-      } else if (known.size > 0 || Object.keys(srs).length > 0) {
-        await setDoc(userDocRef(user.uid), progressPayload(known));
-      }
-      render();
-    } catch(e){
-      console.warn("Error merging known cards on login", e);
+function startAuth(){
+  fb.onAuthStateChanged(fb.auth, user => {
+    currentUser = user;
+    syncEnabled = !!user || localStorage.getItem("kana-skip-sync") === "true";
+    renderAuthBar();
+    if(user){
+      loginPrompt.classList.remove("visible");
+      subscribeKnown(user.uid);
+    } else if(unsubSnapshot){
+      unsubSnapshot(); unsubSnapshot = null;
     }
-    subscribeKnown(user.uid);
-  } else {
-    if(unsubSnapshot){ unsubSnapshot(); unsubSnapshot=null; }
-  }
-  markBtn.disabled = false;
-});
+    markBtn.disabled = false;
+  });
+  // Complete a pending redirect-based sign-in, if one is in progress
+  // (the user gets sent back here after signing in on Google's page).
+  fb.getRedirectResult(fb.auth).catch(e => console.warn("Redirect sign-in error",e));
+}
 
-// Complete a pending redirect-based sign-in, if one is in progress
-// (the user gets sent back here after signing in on Google's page).
-getRedirectResult(auth).catch(e => console.warn("Redirect sign-in error",e));
+async function startFirebase(){
+  try {
+    await loadFirebase();
+    startAuth();
+  } catch(e){
+    console.warn("Firebase failed to load; running without sync", e);
+    renderAuthBar();
+  }
+}
 
 googleLoginBtn.addEventListener("click", async ()=>{
-  const provider = new GoogleAuthProvider();
+  if(!fb){ showToast("Sync is unavailable right now", "⚠️"); return; }
+  const provider = new fb.GoogleAuthProvider();
   try {
-    await signInWithPopup(auth, provider);
+    await fb.signInWithPopup(fb.auth, provider);
   } catch(e){
     // Popups are unreliable on many mobile browsers (blocked outright, or
     // storage partitioned between the popup and the opener so the signed-in
     // session never actually persists) -- redirect is the reliable fallback.
     console.warn("Popup sign-in failed, falling back to redirect:",e);
-    try { await signInWithRedirect(auth, provider); }
+    try { await fb.signInWithRedirect(fb.auth, provider); }
     catch(e2){ console.error("Redirect sign-in also failed:",e2); }
   }
 });
@@ -951,7 +994,7 @@ function celebrateKnown(){
 markBtn.addEventListener("click",()=>{
   const card = deck[idx];
   const nowKnown = !known.has(card.c);
-  if(known.has(card.c)) known.delete(card.c); else known.add(card.c);
+  setKnown(card.c, nowKnown);
   render();
   if(nowKnown) {
     celebrateKnown();
@@ -984,13 +1027,18 @@ resetPrompt.addEventListener("click",(e)=>{
 resetConfirmBtn.addEventListener("click",()=>{
   resetPrompt.classList.remove("visible");
   idx=0;flipped=false;
-  deck.forEach(c => { known.delete(c.c); delete srs[c.c]; });
+  const resetAt = Date.now();
+  scriptCards(script).forEach(c => {
+    known.delete(c.c);
+    kmeta[c.c] = { k: 0, t: resetAt };
+    srs[c.c] = { s: -1, d: Number.MAX_SAFE_INTEGER, t: resetAt };
+  });
+  dueOnly=false;
   currentQuiz=null;revisionStreak=0;masteredDecks.delete(script);
   deck=buildDeck(script,shuffled);
-  saveLocalKnown(); saveLocalSrs();
   render();
   showToast(`${getDeckTitle()} progress reset`, "↺");
-  if(currentUser) saveKnown();
+  saveKnown();
 });
 
 // Grid Modal Listeners
@@ -1014,8 +1062,8 @@ gridFilterPills.forEach(pill => {
 });
 
 window.addEventListener("storage", e => {
-  if(e.key === LOCAL_STORAGE_KEY){
-    known = loadLocalKnown();
+  if(e.key === LOCAL_STORAGE_KEY || e.key === KMETA_KEY){
+    kmeta = loadLocalKmeta(); known = knownFromMeta(kmeta);
     render();
   } else if(e.key === SRS_KEY){
     srs = loadLocalSrs();
@@ -1070,6 +1118,7 @@ document.addEventListener("keydown",e=>{
 
 // ─── Init ────────────────────────────────────────────────────────
 render();
+startFirebase();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {

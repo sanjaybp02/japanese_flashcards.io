@@ -7,8 +7,9 @@ let jsCode = fs.readFileSync('app.js', 'utf8');
 
 // Strip out Firebase imports and initialization for standalone unit testing
 jsCode = jsCode.replace(/import\s+[\s\S]*?from\s+['"].*?['"];?/g, '');
+jsCode = jsCode.replace(/^startFirebase\(\);$/m, '');
 jsCode = `
-const onAuthStateChanged = () => {};
+
 const GoogleAuthProvider = class {};
 const signInWithPopup = async () => {};
 const signInWithRedirect = async () => {};
@@ -97,7 +98,8 @@ const evaluator = new Function(
     H, K, N, KJ, KANJI_EMOJIS, COLORS_LIGHT, COLORS_DARK,
     generateQuizOptions, shuffleArr, buildDeck, scriptLabel, getDeckTitle,
     renderGrid,
-    recordSrs, mergeSrs, isDue, dueCountFor, getSrs: () => srs
+    recordSrs, mergeSrs, isDue, dueCountFor, getSrs: () => srs,
+    mergeKm, kmFromDoc, knownFromMeta, changedEntries, setKnown, getKmeta: () => kmeta, getKnown: () => known
   };
   `
 );
@@ -547,6 +549,53 @@ describe('Japanese Flashcards Unit & Integration Tests', () => {
       assert.equal(merged['う'].s, 3);
       assert.equal(merged['え'].s, 2);
       assert.equal(merged['お'].s, 1);
+    });
+  });
+
+  describe('13. Per-card timestamp merge (cross-device sync)', () => {
+    it('a newer reset tombstone beats a stale device\'s known card', () => {
+      const staleDevice = { 'あ': { k: 1, t: 1000 }, 'い': { k: 1, t: 1000 } };
+      const afterReset = { 'あ': { k: 0, t: 2000 }, 'い': { k: 0, t: 2000 } };
+      const merged = env.mergeKm(staleDevice, afterReset);
+      assert.equal(env.knownFromMeta(merged).size, 0, 'reset must survive merging with a stale copy');
+      const reverse = env.mergeKm(afterReset, staleDevice);
+      assert.equal(env.knownFromMeta(reverse).size, 0, 'merge must be order-independent');
+    });
+
+    it('marking after a reset on another device wins over the reset', () => {
+      const merged = env.mergeKm({ 'あ': { k: 0, t: 2000 } }, { 'あ': { k: 1, t: 3000 } });
+      assert.equal(merged['あ'].k, 1);
+    });
+
+    it('legacy documents (cards array only) load as known at time 0 and lose to newer local changes', () => {
+      const remote = env.kmFromDoc({ cards: ['あ', 'い'] });
+      assert.deepEqual(remote['あ'], { k: 1, t: 0 });
+      const merged = env.mergeKm({ 'あ': { k: 0, t: 500 } }, remote);
+      assert.equal(merged['あ'].k, 0);
+      assert.equal(merged['い'].k, 1);
+      assert.equal(env.kmFromDoc(null) && Object.keys(env.kmFromDoc(null)).length, 0);
+    });
+
+    it('new km entries override the derived cards array', () => {
+      const remote = env.kmFromDoc({ cards: ['あ'], km: { 'あ': { k: 0, t: 900 } } });
+      assert.equal(remote['あ'].k, 0);
+    });
+
+    it('changedEntries returns only entries the server lacks or has different', () => {
+      const local = { a: { k: 1, t: 5 }, b: { k: 0, t: 7 }, c: { k: 1, t: 1 } };
+      const remote = { a: { k: 1, t: 5 }, b: { k: 1, t: 3 } };
+      assert.deepEqual(Object.keys(env.changedEntries(local, remote)).sort(), ['b', 'c']);
+    });
+
+    it('setKnown keeps the known set and metadata in step and stamps the change', () => {
+      const before = Date.now();
+      env.setKnown('ん', true);
+      assert.ok(env.getKnown().has('ん'));
+      assert.equal(env.getKmeta()['ん'].k, 1);
+      assert.ok(env.getKmeta()['ん'].t >= before);
+      env.setKnown('ん', false);
+      assert.ok(!env.getKnown().has('ん'));
+      assert.equal(env.getKmeta()['ん'].k, 0, 'unmarking leaves a tombstone');
     });
   });
 });

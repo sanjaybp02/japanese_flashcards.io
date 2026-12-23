@@ -12,7 +12,8 @@ Works offline once loaded and can be installed to a phone's home screen.
 - **Revision mode**: 3-choice quiz with streaks; answers feed a spaced-repetition schedule
   (Leitner boxes: 10 min, 1, 3, 7, 14, 30 days) and a "due" chip filters the deck to cards that need review
 - Progress grid, light and dark themes, keyboard shortcuts (press `?`), swipe navigation on touch devices
-- Optional Google sign-in syncs progress across devices via Firestore; works fully offline without it
+- Optional Google sign-in syncs progress across devices via Firestore (per-card timestamps, so resets and un-marks
+  propagate correctly); works fully offline, and even if Firebase fails to load
 - Installable PWA with offline support
 
 ## Project layout
@@ -25,6 +26,7 @@ Works offline once loaded and can be installed to a phone's home screen.
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA offline support and install metadata |
 | `firestore.rules` | Per-user Firestore access rules |
 | `tests/app.test.mjs` | Unit tests |
+| `tests/e2e/sync_e2e.py` | Two-device sync test (Playwright, fake Firestore) |
 
 ## Development
 
