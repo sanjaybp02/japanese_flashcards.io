@@ -73,7 +73,7 @@ OVERLAY_JS = r"""
 INTRO = ('<div class="big">あ</div><h1>日本語 Flash Cards</h1>'
          '<p>Learn Japanese kana &amp; N5 kanji<br>in minutes a day</p>'
          '<div class="chips"><span>Free</span><span>No ads</span><span>Works offline</span></div>')
-OUTRO = ('<div class="big">🇯🇵</div><h1>Try it free</h1>'
+OUTRO = ('<div class="big">⛩️</div><h1>Try it free</h1>'
          '<div class="chips"><span>Hiragana</span><span>Katakana</span><span>Numbers</span><span>N5 Kanji</span>'
          '<span>Spaced repetition</span><span>Sync</span><span>Offline</span><span>Dark mode</span></div>'
          '<div class="pill">japanese-flash-cards.web.app</div><p>Open on your phone &mdash; add to Home Screen</p>')
@@ -86,7 +86,7 @@ def run():
         shutil.rmtree(vid_dir, ignore_errors=True)
         ctx = b.new_context(viewport={"width": W, "height": H}, device_scale_factor=2, is_mobile=True, has_touch=True,
                             service_workers="block", record_video_dir=vid_dir,
-                            record_video_size={"width": W * 2, "height": H * 2})
+                            record_video_size={"width": W, "height": H})  # must equal the viewport; a bigger size renders into a corner
         pg = ctx.new_page()
         # seed two cards as already due so the "N due" chip shows in the clip
         pg.add_init_script("localStorage.setItem('kana-skip-sync','true');"
@@ -207,13 +207,21 @@ def run():
 
 def encode():
     raw = os.path.join(OUT, "raw.webm")
+    # plain: the recording upscaled 2x
+    plain = os.path.join(OUT, "kana_demo_mobile_plain.mp4")
+    subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-vf",
+                           "scale=780:1688:flags=lanczos,unsharp=5:5:0.6,fps=30",
+                           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", plain])
+    # 9:16 (1080x1920) with a blurred copy as backdrop so no player shows black or cropped edges
     mp4 = os.path.join(OUT, "kana_demo_mobile.mp4")
-    subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-vf", "scale=720:-2,fps=30",
+    fc = ("[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:5[bg];"
+          "[b]scale=-2:1920:flags=lanczos,unsharp=5:5:0.6[fg];[bg][fg]overlay=(W-w)/2:0,fps=30")
+    subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-filter_complex", fc,
                            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", mp4])
     gif = os.path.join(OUT, "kana_demo_mobile.gif")
     subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-vf",
                            "fps=12,scale=360:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse", gif])
-    print("wrote", mp4, gif)
+    print("wrote", mp4, plain, gif)
 
 
 if __name__ == "__main__":
