@@ -375,3 +375,4 @@ body { justify-content: flex-start; padding-top: max(env(safe-area-inset-top), 2
   .card-scene { height: 160px; margin-bottom: 8px; }
 }
 @media (min-width: 461px) { .card-scene { height: 262px; margin-bottom: 20px; } .header { margin-bottom: 16px; } .tabs, .progress-wrap { margin-bottom: 16px; } }
+.google-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
