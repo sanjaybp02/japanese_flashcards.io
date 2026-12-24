@@ -29,6 +29,11 @@ async function loadFirebase(){
   fb = { auth: authM.getAuth(app), db, ...authM, ...fsM };
 }
 
+// localStorage can throw (blocked cookies, some private modes); never let that stop the app from starting.
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function esc(v){ return String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
 // ─── Card data ───────────────────────────────────────────────────
 const H = [
   {c:"あ",r:"a",g:"Vowels"},{c:"い",r:"i",g:"Vowels"},{c:"う",r:"u",g:"Vowels"},{c:"え",r:"e",g:"Vowels"},{c:"お",r:"o",g:"Vowels"},
@@ -349,7 +354,7 @@ applyTheme();
 
 // ─── Sound FX Engine (Web Audio API) ──────────────────────────────
 const soundToggleBtn = document.getElementById("sound-toggle-btn");
-let soundEnabled = (localStorage.getItem("kana-sound") || "on") === "on";
+let soundEnabled = (lsGet("kana-sound") || "on") === "on";
 let audioCtx = null;
 
 const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
@@ -410,7 +415,8 @@ const toastContainer = document.getElementById("toast-container");
 function showToast(message, icon = "") {
   const toast = document.createElement("div");
   toast.className = "toast-pill";
-  toast.innerHTML = `${icon ? `<span>${icon}</span>` : ''}<span>${message}</span>`;
+  if (icon) { const i = document.createElement("span"); i.textContent = icon; toast.appendChild(i); }
+  const m = document.createElement("span"); m.textContent = message; toast.appendChild(m);
   toastContainer.appendChild(toast);
   setTimeout(() => {
     toast.classList.add("toast-out");
@@ -420,7 +426,7 @@ function showToast(message, icon = "") {
 
 // ─── Confetti Fireworks Engine ────────────────────────────────────
 const confettiCanvas = document.getElementById("confetti-canvas");
-const ctx = confettiCanvas.getContext("2d");
+const confettiCtx = confettiCanvas.getContext("2d");
 let confettiParticles = [];
 let confettiAnimationId = null;
 
@@ -450,25 +456,25 @@ function triggerConfetti() {
 }
 
 function animateConfetti() {
-  ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-  confettiParticles.forEach((p, idx) => {
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  confettiParticles.forEach(p => {
     p.x += p.vx; p.y += p.vy; p.vy += 0.35;
     p.alpha -= 0.015; p.rotation += p.vRot;
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, p.alpha);
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.rotation);
-    ctx.fillStyle = p.color;
-    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-    ctx.restore();
-    if (p.alpha <= 0 || p.y > confettiCanvas.height) {
-      confettiParticles.splice(idx, 1);
-    }
+    confettiCtx.save();
+    confettiCtx.globalAlpha = Math.max(0, p.alpha);
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.rotation);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+    confettiCtx.restore();
   });
+  // Filter after drawing: splicing inside forEach would skip the particle after each removal.
+  confettiParticles = confettiParticles.filter(p => p.alpha > 0 && p.y <= confettiCanvas.height);
   if (confettiParticles.length > 0) {
     confettiAnimationId = requestAnimationFrame(animateConfetti);
   } else {
     confettiAnimationId = null;
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
   }
 }
 
@@ -489,7 +495,7 @@ const LOCAL_STORAGE_KEY = "kana-known-cards";
 function loadLocalKnown(){
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if(raw) return new Set(JSON.parse(raw));
+    if(raw){ const a = JSON.parse(raw); if(Array.isArray(a)) return new Set(a.filter(x => typeof x === "string")); }
   } catch(e){ console.warn("Failed to load local known cards", e); }
   return new Set();
 }
@@ -502,12 +508,13 @@ function loadLocalKmeta(){
   let meta = {};
   try {
     const raw = localStorage.getItem(KMETA_KEY);
-    if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object") meta = o; }
+    if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object" && !Array.isArray(o)) meta = o; }
   } catch(e){ console.warn("Failed to load known metadata", e); }
+  for(const c of Object.keys(meta)) if(!meta[c] || typeof meta[c] !== "object") delete meta[c];
   for(const c of loadLocalKnown()) if(!meta[c]) meta[c] = { k: 1, t: 0 };
   return meta;
 }
-function knownFromMeta(meta){ return new Set(Object.keys(meta).filter(c => meta[c].k === 1)); }
+function knownFromMeta(meta){ return new Set(Object.keys(meta).filter(c => meta[c] && meta[c].k === 1)); }
 function setKnown(ch, on){
   if(on) known.add(ch); else known.delete(ch);
   kmeta[ch] = { k: on ? 1 : 0, t: Date.now() };
@@ -546,7 +553,7 @@ const SRS_RETRY_MS = 10 * 60 * 1000;
 function loadLocalSrs(){
   try {
     const raw = localStorage.getItem(SRS_KEY);
-    if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object") return o; }
+    if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object" && !Array.isArray(o)) return o; }
   } catch(e){ console.warn("Failed to load SRS data", e); }
   return {};
 }
@@ -607,7 +614,7 @@ function loadDaily(){
 }
 let daily = loadDaily();
 let studyDays = (() => { const a = readJSON(DAYS_KEY, []); return Array.isArray(a) ? a : []; })();
-let miss = readJSON(MISS_KEY, {}); // { char: { n: total misses, o: 1 while still unresolved, t } }
+let miss = (() => { const m = readJSON(MISS_KEY, {}); return Array.isArray(m) ? {} : m; })(); // { char: { n: total misses, o: 1 while still unresolved, t } }
 function dayStreak(){
   const have = new Set(studyDays);
   const d = new Date();
@@ -618,7 +625,7 @@ function dayStreak(){
 }
 function recordMiss(ch){
   const e = miss[ch] || { n: 0 };
-  miss[ch] = { n: e.n + 1, o: 1, t: Date.now() };
+  miss[ch] = { n: (Number(e.n) || 0) + 1, o: 1, t: Date.now() };
   writeJSON(MISS_KEY, miss);
 }
 function clearMiss(ch){
@@ -626,7 +633,7 @@ function clearMiss(ch){
 }
 function isMissed(ch){ return !!(miss[ch] && miss[ch].o); }
 function missCountFor(s){ return scriptCards(s).filter(c => isMissed(c.c)).length; }
-function isDue(ch){ const e = srs[ch]; return !!e && e.d <= Date.now(); }
+function isDue(ch){ const e = srs[ch]; return !!e && typeof e.d === "number" && e.d <= Date.now(); }
 function scriptCards(s){
   return s==="hiragana"?[...H]:s==="katakana"?[...K]:s==="numbers"?[...N]:s==="kanji"?[...KJ]:[...H,...K];
 }
@@ -636,7 +643,7 @@ let script="hiragana", deck=[...H], idx=0;
 let kmeta=loadLocalKmeta(), known=knownFromMeta(kmeta);
 let flipped=false, shuffled=false, animating=false;
 let srs=loadLocalSrs(), dueOnly=false, mistakesOnly=false;
-let currentUser=null, unsubSnapshot=null, syncEnabled=(localStorage.getItem("kana-skip-sync") === "true");
+let currentUser=null, unsubSnapshot=null, syncEnabled=(lsGet("kana-skip-sync") === "true");
 
 // Mode State & Quiz Engine
 let appMode = "learn"; // "learn" | "revision"
@@ -718,6 +725,17 @@ function pickQuizType(card){
   if (settings.qtype === "typing") return "typing";
   if (settings.qtype === "mixed") return (srs[card.c] && srs[card.c].s >= 1) ? "typing" : "choice";
   return "choice";
+}
+
+// Focus the answer box only while the options are actually showing (card flipped); otherwise a hidden
+// field would swallow keys such as Space. Touch devices focus after a miss or a tap, never on their own.
+function focusTypeInput(q){
+  if (!q || q.type !== "typing" || q.answered || !flipped) return;
+  const input = quizContainer.querySelector(".type-input");
+  if (!input || document.activeElement === input) return;
+  if (q.refocus || (window.matchMedia && window.matchMedia("(pointer: fine)").matches)) {
+    setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
 }
 
 // ── Typed answers ──
@@ -823,13 +841,14 @@ function renderQuizUI() {
       currentQuiz = generateQuizOptions(deck[idx]);
     }
     const q = currentQuiz;
+    if (!flipped && !q.answered) q.shownAt = Date.now();   // answer time counts from when the options are actually visible
     backBadge.textContent = q.answered ? t(q.gaveUp ? "badge.answer" : (q.wrong.length ? "badge.rightRetry" : "badge.right"))
       : q.wrong.length ? t("badge.again") : t(q.type === "typing" ? "badge.type" : "badge.select");
 
     // Rebuild only when something visible changed. Re-rendering for unrelated reasons
     // (e.g. a cloud sync update) must not restart animations or wipe a half-typed answer.
     const sig = [q.id, q.type, q.answered, q.gaveUp, q.wrong.join(","), lang].join("|");
-    if (quizContainer.dataset.sig === sig && quizContainer.childElementCount) return;
+    if (quizContainer.dataset.sig === sig && quizContainer.childElementCount) { focusTypeInput(q); return; }
     quizContainer.dataset.sig = sig;
     quizContainer.innerHTML = "";
     const fresh = q.fresh; q.fresh = null;
@@ -877,9 +896,7 @@ function renderQuizUI() {
       quizContainer.appendChild(form);
       const input = form.querySelector(".type-input");
       if (done && !q.gaveUp) input.value = q.typed || displayAnswer(card);
-      if (!done && (q.refocus || (window.matchMedia && window.matchMedia("(pointer: fine)").matches))) {
-        setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60);
-      }
+      focusTypeInput(q);
     }
   } else {
     // Learn mode
@@ -913,10 +930,10 @@ modeRevisionBtn.addEventListener("click", () => {
 
 // ─── DOM ─────────────────────────────────────────────────────────
 const authBar    = document.getElementById("auth-bar");
-const authLoad   = document.getElementById("auth-loading");
 const cardScene  = document.getElementById("card-scene");
 const cardInner  = document.getElementById("card-inner");
 const frontBadge = document.getElementById("front-badge");
+const cardFrontFace = document.querySelector(".card-front"), cardBackFace = document.querySelector(".card-back");
 const frontChar  = document.getElementById("front-char");
 const frontCheck = document.getElementById("front-check");
 const backCheck  = document.getElementById("back-check");
@@ -977,6 +994,8 @@ function makeGridTile(card, index, showRomaji){
     <span class="grid-tile-char">${card.c}</span>
     ${showRomaji ? `<span class="grid-tile-romaji">${subLabel}</span>` : ''}
   `;
+  tile.setAttribute("role", "button"); tile.tabIndex = 0; tile.setAttribute("aria-label", tile.title);
+  tile.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tile.click(); } });
   tile.addEventListener("click", () => {
     idx = index;
     flipped = false;
@@ -1048,7 +1067,7 @@ function renderGrid(){
     });
     rows.forEach(r => r.cells.forEach(c => {
       if (c && pos.has(c.c)) body.appendChild(makeGridTile(c, pos.get(c.c), showRomaji));
-      else { const ghost = document.createElement("div"); ghost.className = "grid-tile ghost"; body.appendChild(ghost); }
+      else { const ghost = document.createElement("div"); ghost.className = "grid-tile ghost"; ghost.setAttribute("aria-hidden", "true"); body.appendChild(ghost); }
     }));
     gridMatrix.appendChild(body);
   });
@@ -1118,7 +1137,7 @@ function saveKnown(){
 // their account, so it is pushed first and only cleared from this device once the cloud has it.
 async function signOutAndClear(){
   if(!confirm(t("acct.signoutConfirm"))) return;
-  const saved = await pushLocalChanges();
+  const saved = await Promise.race([pushLocalChanges(), new Promise(res => setTimeout(() => res(false), 8000))]);
   if(!saved){ showToast(t("acct.signoutFail"), "⚠️"); return; }
   await fb.signOut(fb.auth);
   [LOCAL_STORAGE_KEY, KMETA_KEY, SRS_KEY, MISS_KEY, DAILY_KEY, DAYS_KEY].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
@@ -1146,7 +1165,7 @@ function renderAuthBar(){
     btn.setAttribute("aria-label",t("acct.menu"));
     if(currentUser.photoURL){
       const img = document.createElement("img");
-      img.src = currentUser.photoURL; img.alt = "";
+      img.referrerPolicy = "no-referrer"; img.src = currentUser.photoURL; img.alt = "";
       btn.appendChild(img);
     } else {
       const initials = document.createElement("span");
@@ -1202,7 +1221,7 @@ document.addEventListener("click", e=>{
 function startAuth(){
   fb.onAuthStateChanged(fb.auth, user => {
     currentUser = user;
-    syncEnabled = !!user || localStorage.getItem("kana-skip-sync") === "true";
+    syncEnabled = !!user || lsGet("kana-skip-sync") === "true";
     renderAuthBar();
     if(user){
       loginPrompt.classList.remove("visible");
@@ -1241,7 +1260,7 @@ googleLoginBtn.addEventListener("click", async ()=>{
     catch(e2){ console.error("Redirect sign-in also failed:",e2); }
   }
 });
-lpSkipBtn.addEventListener("click",()=>{ loginPrompt.classList.remove("visible"); syncEnabled = true; localStorage.setItem("kana-skip-sync","true"); });
+lpSkipBtn.addEventListener("click",()=>{ loginPrompt.classList.remove("visible"); syncEnabled = true; lsSet("kana-skip-sync","true"); });
 
 // ─── Render ──────────────────────────────────────────────────────
 const streakBadge = document.getElementById("streak-badge");
@@ -1354,7 +1373,7 @@ function renderStats(){
   const openN = Object.keys(miss).filter(isMissed).length;
   const rows = top.map(([ch, e]) => {
     const card = everything.find(c => c.c === ch);
-    return `<li><span class="cf-glyph">${ch}</span><span class="cf-read">${card ? displayAnswer(card) : ""}</span><span class="cf-n">${t("stats.miss", { n: e.n })}</span></li>`;
+    return `<li><span class="cf-glyph">${esc(ch)}</span><span class="cf-read">${card ? esc(displayAnswer(card)) : ""}</span><span class="cf-n">${t("stats.miss", { n: e.n })}</span></li>`;
   }).join("");
   statsBody.innerHTML = `
     <div class="stats-hero">
@@ -1506,7 +1525,7 @@ const DECK_ROWS = [
 function renderSidePanels(){
   if(!sideDecks || !sideToday) return;
   const pal = theme==="dark" ? COLORS_DARK : COLORS_LIGHT;
-  sideDecks.innerHTML = `<h3 class="panel-title">${t("side.decks")}</h3>` + DECK_ROWS.map(([k,g])=>{
+  sideDecks.innerHTML = `<h2 class="panel-title">${t("side.decks")}</h2>` + DECK_ROWS.map(([k,g])=>{
     const name = t("deck."+k);
     const cards = scriptCards(k);
     const n = cards.filter(c=>known.has(c.c)).length;
@@ -1520,7 +1539,7 @@ function renderSidePanels(){
   const allKnown = all.filter(c=>known.has(c.c)).length;
   const allPct = Math.round(allKnown/all.length*100);
   const dueTotal = all.filter(c=>isDue(c.c)).length;
-  sideToday.innerHTML = `<h3 class="panel-title">${t("side.today")}</h3>
+  sideToday.innerHTML = `<h2 class="panel-title">${t("side.today")}</h2>
     <div class="today-card"><div class="today-num">${dueTotal}</div><div class="today-label">${t("side.due")}</div>
       <button type="button" class="today-btn" id="side-review-btn"${dueTotal?"":" disabled"}>${t("side.review")}</button></div>
     <div class="today-card today-ring"><div class="ring" style="--p:${allPct}"><span>${allPct}%</span></div>
@@ -1578,6 +1597,9 @@ function render(){
 
   cardInner.style.transform = "";
   cardInner.classList.toggle("flipped",flipped);
+  // The hidden face must not be reachable by keyboard or screen reader.
+  cardBackFace.inert = !flipped; cardFrontFace.inert = flipped;
+  cardBackFace.setAttribute("aria-hidden", flipped ? "false" : "true"); cardFrontFace.setAttribute("aria-hidden", flipped ? "true" : "false");
   prevBtn.style.color=col.accent; nextBtn.style.color=col.accent;
   prevBtn.disabled=idx===0; nextBtn.disabled=idx===deck.length-1;
 
@@ -1819,6 +1841,15 @@ window.addEventListener("storage", e => {
   } else if(e.key === SRS_KEY){
     srs = loadLocalSrs();
     render();
+  } else if(e.key === MISS_KEY){
+    const m = readJSON(MISS_KEY, {}); miss = Array.isArray(m) ? {} : m;
+    render();
+  } else if(e.key === DAILY_KEY){
+    daily = loadDaily(); render();
+  } else if(e.key === DAYS_KEY){
+    const a = readJSON(DAYS_KEY, []); studyDays = Array.isArray(a) ? a : []; render();
+  } else if(e.key === SETTINGS_KEY){
+    settings = loadSettings(); currentQuiz = null; render();
   }
 });
 tabBtns.forEach(b=>b.addEventListener("click",()=>{
@@ -1827,6 +1858,7 @@ tabBtns.forEach(b=>b.addEventListener("click",()=>{
 }));
 document.addEventListener("keydown",e=>{
   if(e.target.tagName==="INPUT" || e.target.tagName==="TEXTAREA") return;
+  if(e.ctrlKey || e.metaKey || e.altKey) return;   // leave browser/OS shortcuts (Ctrl+S, Cmd+K, ...) alone
   if(e.key==="Escape"){
     resetPrompt.classList.remove("visible");
     kbdPrompt.classList.remove("visible");
@@ -1846,7 +1878,7 @@ document.addEventListener("keydown",e=>{
     playFX("flip");
     render();
   }
-  if(e.key.toLowerCase()==="k" || e.key.toLowerCase()==="m"){
+  if((e.key.toLowerCase()==="k" || e.key.toLowerCase()==="m") && !e.repeat){
     markBtn.click();
   }
   if(e.key.toLowerCase()==="w"){ openWrite(); }
@@ -1882,6 +1914,33 @@ if(langToggleBtn) langToggleBtn.addEventListener("click", ()=>{
   lang = lang === "ja" ? "en" : "ja";
   try { localStorage.setItem("kana-lang", lang); } catch(e){}
   applyLanguage();
+});
+
+// ─── Dialog accessibility: roles, focus into the dialog, Tab kept inside, focus restored on close ───
+document.querySelectorAll(".login-prompt").forEach(m => {
+  const box = m.querySelector(".login-box"); if (!box) return;
+  const h = m.querySelector("h2");
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.tabIndex = -1;
+  if (h) { if (!h.id) h.id = (m.id || "dlg") + "-title"; box.setAttribute("aria-labelledby", h.id); }
+  const focusables = () => [...box.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), [tabindex="0"]')];
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => {
+      if (m.classList.contains("visible")) {
+        m._prev = document.activeElement;
+        setTimeout(() => { const f = focusables()[0] || box; try { f.focus({ preventScroll: true }); } catch (e) {} }, 60);
+      } else if (m._prev) {
+        const prev = m._prev; m._prev = null;
+        if (prev && prev.isConnected && prev !== document.body) { try { prev.focus({ preventScroll: true }); } catch (e) {} }
+      }
+    }).observe(m, { attributes: true, attributeFilter: ["class"] });
+  }
+  m.addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const f = focusables(); if (!f.length) { e.preventDefault(); return; }
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === box)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 });
 
 // ─── Init ────────────────────────────────────────────────────────

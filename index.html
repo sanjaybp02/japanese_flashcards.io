@@ -19,7 +19,7 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "y0o9tmzlys");
   </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#F7F2EA" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -37,15 +37,16 @@
 <body>
 
   <!-- HTML5 Canvas for Confetti Fireworks -->
-  <canvas id="confetti-canvas"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <!-- Reusable Toast Notification Container -->
-  <div class="toast-container" id="toast-container"></div>
+  <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
 
   <div class="app">
 
     <!-- Top bar: brand, mode switch, actions, account -->
     <header class="topbar">
+      <h1 class="sr-only" data-i18n="doc.title">Japanese Flashcards</h1>
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">あ</span>
         <span class="brand-name" data-i18n="brand">Flash Cards</span>

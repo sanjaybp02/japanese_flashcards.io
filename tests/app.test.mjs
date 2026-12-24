@@ -97,7 +97,7 @@ const evaluator = new Function(
   return {
     H, K, N, KJ, KANJI_EMOJIS, COLORS_LIGHT, COLORS_DARK,
     generateQuizOptions, shuffleArr, buildDeck, scriptLabel, getDeckTitle,
-    renderGrid, confusablesOf, acceptedAnswers, isTypedCorrect, recordMiss, clearMiss, isMissed, missCountFor,
+    renderGrid, confusablesOf, acceptedAnswers, isTypedCorrect, recordMiss, clearMiss, isMissed, missCountFor, esc,
     recordSrs, mergeSrs, isDue, dueCountFor, getSrs: () => srs,
     mergeKm, kmFromDoc, knownFromMeta, changedEntries, setKnown, getKmeta: () => kmeta, getKnown: () => known
   };
@@ -673,6 +673,24 @@ describe('Japanese Flashcards Unit & Integration Tests', () => {
       assert.deepEqual(rows['K'], ['か','き','く','け','こ']);
       assert.deepEqual(rows['Y'], ['や','ゆ','よ']);
       assert.equal(env.H.filter(c => c.g === 'P').map(c => c.c).join(''), 'ぱぴぷぺぽ');
+    });
+  });
+  describe('15. Defensive handling of bad data', () => {
+    it('knownFromMeta ignores null/garbage entries instead of throwing', () => {
+      assert.deepEqual([...env.knownFromMeta({ a: null, b: { k: 1, t: 1 }, c: { k: 0, t: 1 }, d: 'x' })], ['b']);
+    });
+    it('isDue ignores entries without a numeric due date', () => {
+      env.getSrs()['bad'] = { s: 1 };
+      assert.equal(env.isDue('bad'), false);
+      env.getSrs()['bad2'] = { s: 1, d: 'soon' };
+      assert.equal(env.isDue('bad2'), false);
+    });
+    it('esc neutralises markup in text that is placed into HTML', () => {
+      assert.equal(env.esc('<img src=x onerror=1>&"\''), '&lt;img src=x onerror=1&gt;&amp;&quot;&#39;');
+    });
+    it('every card has a unique character within its own deck and no deck mixes kinds', () => {
+      for (const deck of [env.H, env.K, env.N, env.KJ]) assert.equal(new Set(deck.map(c => c.c)).size, deck.length);
+      assert.ok(env.H.every(c => !/[ァ-ヶ]/.test(c.c)) && env.K.every(c => !/[ぁ-ゖ]/.test(c.c)), 'hiragana and katakana must not be mixed');
     });
   });
 });

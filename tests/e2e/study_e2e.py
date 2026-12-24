@@ -167,6 +167,54 @@ with sync_playwright() as p:
     check("write button translated", "書く" in pg.inner_text("#write-btn"))
     check("no page errors (ja)", not errs, errs); ctx.close()
 
+    # ── Keyboard, focus and dialog accessibility ──
+    ctx, pg, errs = new_page(b)
+    hidden_reach = []
+    for _ in range(70):
+        pg.keyboard.press("Tab")
+        inside = pg.evaluate("(()=>{const a=document.activeElement;const m=a&&a.closest('.login-prompt');return m?!m.classList.contains('visible'):false})()")
+        if inside: hidden_reach.append(pg.evaluate("document.activeElement.id||document.activeElement.className"))
+    check("Tab never lands on controls inside closed dialogs", not hidden_reach, hidden_reach)
+    check("hidden card face is inert while the front shows", pg.evaluate("document.querySelector('.card-back').inert === true"))
+    pg.keyboard.press("Space"); pg.wait_for_timeout(300)
+    check("Space flips the card and swaps the inert face", pg.evaluate("document.querySelector('.card-back').inert === false && document.querySelector('.card-front').inert === true"))
+    pg.click("#grid-btn"); pg.wait_for_timeout(500)
+    check("dialog has role and is modal", pg.evaluate("(()=>{const b=document.querySelector('#grid-prompt .login-box');return b.getAttribute('role')==='dialog'&&b.getAttribute('aria-modal')==='true'&&!!b.getAttribute('aria-labelledby')})()"))
+    check("focus moves into the opened dialog", pg.evaluate("!!document.activeElement.closest('#grid-prompt')"))
+    for _ in range(40):
+        pg.keyboard.press("Tab")
+        if not pg.evaluate("!!document.activeElement.closest('#grid-prompt')"): break
+    check("Tab stays trapped inside the dialog", pg.evaluate("!!document.activeElement.closest('#grid-prompt')"))
+    pg.locator("#grid-matrix .grid-tile[role=button]").nth(2).focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
+    check("grid tile is keyboard-activatable (Enter jumps to card 3)", pg.inner_text("#pos-label").startswith("3 /"), pg.inner_text("#pos-label"))
+    check("dialog closed and focus returned to the page", pg.evaluate("!document.activeElement.closest('.login-prompt')"))
+    pg.keyboard.press("Control+k"); pg.keyboard.press("Control+s"); pg.wait_for_timeout(200)
+    check("browser shortcuts do not trigger Mark Known", "0 known" in pg.inner_text("#known-label"))
+    check("page has one h1", pg.locator("h1").count() == 1)
+    check("viewport does not disable zoom", "user-scalable" not in pg.evaluate("document.querySelector('meta[name=viewport]').content"))
+    check("no page errors (a11y)", not errs, errs); ctx.close()
+
+    # Typing field must not steal keys while the card is face-down
+    ctx = b.new_context(viewport={"width": 1280, "height": 900}, service_workers="block")
+    ctx.add_init_script("localStorage.setItem('kana-skip-sync','true');localStorage.setItem('kana-settings',JSON.stringify({goal:20,qtype:'typing',pace:'standard'}));")
+    pg = ctx.new_page(); pg.goto(BASE + "/index.html"); pg.wait_for_timeout(600)
+    pg.click("#mode-revision-btn"); pg.wait_for_timeout(300)
+    check("type box is not focused while the card is face-down", pg.evaluate("document.activeElement.id") != "type-input")
+    pg.keyboard.press("Space"); pg.wait_for_timeout(500)
+    check("Space flips the card in typing mode", pg.evaluate("document.getElementById('card-inner').classList.contains('flipped')"))
+    check("type box gets focus once the card is face-up", pg.evaluate("document.activeElement.id") == "type-input")
+    ctx.close()
+
+    # Malformed saved data must not break start-up
+    ctx = b.new_context(viewport={"width": 390, "height": 800}, service_workers="block")
+    ctx.add_init_script("localStorage.setItem('kana-skip-sync','true');localStorage.setItem('kana-known-cards','\"abc\"');localStorage.setItem('kana-known-meta','[1,2]');"
+                        "localStorage.setItem('kana-srs','{\"あ\":null}');localStorage.setItem('kana-miss','[]');localStorage.setItem('kana-settings','{\"goal\":7}');")
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(BASE + "/index.html"); pg.wait_for_timeout(700)
+    check("app starts with corrupted storage", pg.inner_text("#pos-label").startswith("1 /") and not errs, errs)
+    check("invalid goal falls back to 20", pg.inner_text("#goal-text").strip() == "0/20")
+    ctx.close()
+
     # ── Phone: five-button row fits ──
     for w, h in ((320, 640), (390, 844)):
         ctx, pg, errs = new_page(b, w, h)
