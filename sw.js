@@ -1,5 +1,5 @@
-const CACHE = "kana-cards-v11";
-const SHELL = ["./", "index.html", "styles.css", "app.js", "strokes.json", "privacy.html", "manifest.webmanifest",
+const CACHE = "kana-cards-v12";
+const SHELL = ["./", "index.html", "styles.css?v=11", "app.js?v=11", "strokes.json", "privacy.html", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-32.png", "icons/apple-touch-icon.png"];
 const RUNTIME_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "www.gstatic.com"];
 
