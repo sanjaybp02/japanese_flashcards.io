@@ -411,9 +411,6 @@ html[data-theme="dark"] .toast-pill { background: #F4EFE7; color: #1C1B22; }
   .ring span { position: relative; font-weight: 800; font-size: 1.1rem; }
 }
 
-@media (max-height: 500px) and (orientation: landscape) {
-  .card-scene, body.mode-revision-active .card-scene { height: 260px; }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
@@ -588,3 +585,48 @@ body.mode-revision-active .back-char { font-size: clamp(3.4rem, min(22vw, 11dvh)
   body.mode-revision-active .quiz-option-btn { min-height: clamp(44px, 5.2dvh, 54px); }
   body.mode-revision-active .quiz-container { gap: 6px; }
 }
+
+/* Touch-target floor: nothing tappable under 40px, even on 320px-wide phones */
+.tab-btn { min-width: 40px; }
+.tab-btn.active { flex: 2.6 1 0; }
+.grid-filter-pill { min-height: 40px; }
+@media (max-width: 350px) {
+  .brand-name { display: none; }   /* keep the top bar on one row on the narrowest phones */
+  .app { gap: 10px; }
+}
+
+/* Phones held sideways: card on the left, controls on the right, everything on one screen */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 999px) {
+  body { padding: 8px max(env(safe-area-inset-right), 16px) 8px max(env(safe-area-inset-left), 16px); }
+  .app { max-width: none; gap: 8px; }
+  .topbar { flex-wrap: nowrap; }
+  .mode-toggle-compact { order: 0; flex: 0 1 280px; margin: 0 auto; }
+  .mode-btn { min-height: 36px; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 18px; align-content: center; }
+  .stage > .card-scene { grid-column: 1; grid-row: 1 / span 6; }
+  .stage > :not(.card-scene) { grid-column: 2; }
+  .swipe-hint, .kbd-hint { display: none; }
+  .card-scene, body.mode-revision-active .card-scene { height: calc(100dvh - 84px); min-height: 210px; }
+  .card-char { font-size: clamp(4.5rem, 30dvh, 8rem); }
+  .back-char { font-size: clamp(3.4rem, 22dvh, 5.5rem); }
+  body.mode-revision-active .back-char { font-size: clamp(2.6rem, 14dvh, 4rem); margin-bottom: 0; }
+  body.mode-revision-active .quiz-option-btn { min-height: 38px; font-size: .92rem; }
+  body.mode-revision-active .quiz-container { gap: 5px; margin-top: 2px; }
+  .card-badge { padding: 4px 12px; margin-bottom: 4px; }
+  .sub-content { margin-top: 4px; min-height: 0; }
+  .romaji-pill { font-size: 1.7rem; padding: 4px 22px; }
+  .nav-btn { width: 48px; height: 48px; } .mark-btn { min-height: 48px; }
+  .sec-btn, .tab-btn { min-height: 40px; }
+  .progress-labels { margin-bottom: 4px; }
+  .speaker-btn { width: 40px; height: 40px; top: 8px; left: 8px; }
+  .footer { display: none; }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 999px) {
+  .tab-btn { flex: 1 1 0; }
+  .tab-btn .tab-label { display: none; }
+  .tab-btn.active { flex: 2.8 1 0; }
+  .tab-btn.active .tab-label { display: inline; }
+  .mark-btn { white-space: nowrap; font-size: 1rem; padding: 0 12px; }
+  .sec-btn { padding: 0 8px; }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 999px) { .tab-btn.active .tab-label { font-size: .75rem; } .tab-btn { padding: 0 6px; } }
