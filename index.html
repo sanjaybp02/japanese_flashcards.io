@@ -27,7 +27,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- Fonts load without blocking first paint (system fonts show meanwhile); the service worker keeps them for offline use. -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -93,6 +95,7 @@
             <span id="pos-label">1 / 46</span>
             <span class="streak-badge" id="streak-badge" style="display:none"></span>
             <button class="due-chip" id="due-chip" type="button" style="display:none" title="Show only cards due for review" data-i18n-title="due.title"></button>
+            <button class="due-chip miss-chip" id="miss-chip" type="button" style="display:none" title="Review only the cards you missed" data-i18n-title="miss.title"></button>
           </div>
           <div class="progress-badges">
             <span class="mastery-badge" id="mastery-badge" style="display:none">
@@ -153,6 +156,14 @@
         <button class="sec-btn" id="grid-btn">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
           <span data-i18n="grid">Grid</span>
+        </button>
+        <button class="sec-btn" id="write-btn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          <span data-i18n="write">Write</span>
+        </button>
+        <button class="sec-btn" id="progress-btn" type="button" aria-label="Progress" data-i18n-aria="prog">
+          <span class="mini-ring" id="goal-ring" aria-hidden="true"></span>
+          <span id="goal-text">0/20</span>
         </button>
         <button class="sec-btn" id="shuffle-btn">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
@@ -233,6 +244,7 @@
         <span class="kbd-key">↑ / ↓</span><span class="kbd-desc" data-i18n="kbd.flip">Flip card</span>
         <span class="kbd-key">1 / 2 / 3</span><span class="kbd-desc" data-i18n="kbd.quiz">Select quiz option</span>
         <span class="kbd-key">K / M</span><span class="kbd-desc" data-i18n="kbd.mark">Mark / Unmark Known</span>
+        <span class="kbd-key">W</span><span class="kbd-desc" data-i18n="kbd.write">Writing practice</span>
         <span class="kbd-key">G</span><span class="kbd-desc" data-i18n="kbd.grid">Open Grid Progress Chart</span>
         <span class="kbd-key">S</span><span class="kbd-desc" data-i18n="kbd.sound">Play pronunciation</span>
         <span class="kbd-key">?</span><span class="kbd-desc" data-i18n="kbd.help">Toggle shortcut guide</span>
@@ -257,6 +269,49 @@
         <span id="grid-stats-label">0 / 0 Mastered</span>
         <button class="grid-close-btn-center" id="grid-close-bottom-btn" type="button" data-i18n="grid.close">Close</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Progress & settings -->
+  <div class="login-prompt" id="stats-prompt">
+    <div class="login-box stats-box">
+      <h2 data-i18n="stats.title">Progress</h2>
+      <div id="stats-body"></div>
+      <button class="modal-btn modal-btn-cancel" id="stats-close-btn" style="width:100%" data-i18n="grid.close">Close</button>
+    </div>
+  </div>
+
+  <!-- Daily goal reached -->
+  <div class="login-prompt" id="goal-prompt">
+    <div class="login-box">
+      <div class="lp-icon">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+      </div>
+      <h2 data-i18n="done.title">Done for today!</h2>
+      <p id="goal-desc"></p>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancel" id="goal-more-btn" data-i18n="done.more">Keep going</button>
+        <button class="modal-btn modal-btn-danger" id="goal-stats-btn" data-i18n="done.stats">See progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Writing practice -->
+  <div class="login-prompt" id="write-prompt">
+    <div class="login-box write-box">
+      <h2 id="write-title">Write</h2>
+      <div class="write-stage" id="write-stage">
+        <svg id="write-svg" class="write-svg" viewBox="0 0 109 109" aria-hidden="true"></svg>
+        <canvas id="write-canvas" class="write-canvas" aria-label="Drawing area"></canvas>
+      </div>
+      <p class="write-hint" id="write-hint"></p>
+      <div class="write-tools">
+        <button class="modal-btn modal-btn-cancel" id="write-anim-btn" type="button" data-i18n="write.animate">Show strokes</button>
+        <button class="modal-btn modal-btn-cancel" id="write-guide-btn" type="button" data-i18n="write.guide">Guide</button>
+        <button class="modal-btn modal-btn-cancel" id="write-clear-btn" type="button" data-i18n="write.clear">Clear</button>
+      </div>
+      <button class="modal-btn modal-btn-danger" id="write-close-btn" type="button" style="width:100%" data-i18n="write.close">Close</button>
+      <p class="write-credit" data-i18n="write.credit">Stroke data: KanjiVG (CC BY-SA 3.0)</p>
     </div>
   </div>
 

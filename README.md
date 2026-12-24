@@ -7,10 +7,17 @@ Works offline once loaded and can be installed to a phone's home screen.
 
 ## Features
 
-- Five decks: Hiragana, Katakana, Both, Numbers, Kanji
+- Five decks: Hiragana, Katakana, Both, Numbers, Kanji. The kana decks include voiced (が), semi-voiced (ぱ) and combo (きゃ) kana, and the Grid shows the real gojūon chart
 - **Learn mode**: flip cards, hear pronunciation, mark cards as known
-- **Revision mode**: 3-choice quiz with streaks; answers feed a spaced-repetition schedule
-  (Leitner boxes: 10 min, 1, 3, 7, 14, 30 days) and a "due" chip filters the deck to cards that need review
+- **Revision mode**: 3-choice or typed quiz (settings: Choices / Typing / Mixed). Wrong options are look-alike characters
+  (さ/ち, シ/ツ). A wrong answer turns red and you can keep trying; only the first attempt is graded.
+  Two quick correct answers promote a card to Known automatically.
+- **Spaced repetition** (Leitner boxes: 10 min, 1, 3, 7, 14, 30 days): a fast correct answer jumps two boxes, a slow one holds its
+  box; the "Review pace" setting (Intensive / Standard / Relaxed) stretches the intervals. A "due" chip filters the deck to cards that need review
+- **Mistakes**: cards you miss are tracked; a "Mistakes" chip reviews only those, and the Progress dialog lists your five most-confused cards
+- **Daily goal** (10 / 20 / 50 cards) with a progress ring, a "Done for today" screen and a day streak (stored on the device)
+- **Writing practice**: stroke-order animation and a trace pad for every kana, number and N5 kanji (press `W`)
+- English / 日本語 interface
 - Progress grid, light and dark themes, keyboard shortcuts (press `?`), swipe navigation on touch devices
 - Optional Google sign-in syncs progress across devices via Firestore (per-card timestamps, so resets and un-marks
   propagate correctly); works fully offline, and even if Firebase fails to load
@@ -24,10 +31,18 @@ Works offline once loaded and can be installed to a phone's home screen.
 | `styles.css` | All styling and themes |
 | `app.js` | Card data, app logic, Firebase sync |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA offline support and install metadata |
+| `strokes.json`, `scripts/build_strokes.py` | Stroke-order paths for writing practice, generated from [KanjiVG](https://kanjivg.tagaini.net/) (CC BY-SA 3.0, (c) Ulrich Apel); regenerate with `python -X utf8 -I scripts/build_strokes.py` |
 | `scripts/make_icons.py` | Regenerates the PNG app icons (needs Pillow + the Zen Maru Gothic Black font) |
 | `firestore.rules` | Per-user Firestore access rules |
 | `tests/app.test.mjs` | Unit tests |
 | `tests/e2e/sync_e2e.py` | Two-device sync test (Playwright, fake Firestore) |
+| `tests/e2e/counts_e2e.py` | Every on-screen count versus an independent tally, across all decks |
+| `tests/e2e/mobile_e2e.py` | Touch, swipe, layout, landscape, PWA and offline checks on six emulated devices |
+| `tests/e2e/study_e2e.py` | Wrong-answer retry, typing quiz, daily goal, mistakes, gojūon chart, writing practice |
+
+## Credits
+
+Stroke-order data: KanjiVG, (c) Ulrich Apel, licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `strokes.json` is derived from it and shares that licence.
 
 ## Development
 

@@ -67,8 +67,13 @@ with sync_playwright() as p:
         check(f"{tag} quiz shows 3 options", opts.count() == 3)
         bad = pg.evaluate("(()=>{const c=document.getElementById('card-inner').getBoundingClientRect();return [...document.querySelectorAll('.quiz-option-btn')].some(o=>o.getBoundingClientRect().bottom>c.bottom+1)})()")
         check(f"{tag} quiz options inside card", not bad)
-        opts.nth(0).tap(); pg.wait_for_timeout(500)
+        # a wrong tap turns that option red and leaves the others tappable, so keep going until the right one
+        for i in range(3):
+            o = opts.nth(i)
+            if o.is_enabled(): o.tap(); pg.wait_for_timeout(450)
+            if pg.locator(".quiz-option-btn.correct").count(): break
         check(f"{tag} quiz answer state", pg.locator(".quiz-option-btn.correct").count() == 1)
+        check(f"{tag} wrong answers are red and disabled", pg.locator(".quiz-option-btn.incorrect:disabled").count() == pg.locator(".quiz-option-btn.incorrect").count())
         pg.tap("#mode-learn-btn"); pg.wait_for_timeout(300)
         # language toggle + reset modal
         pg.tap("#lang-toggle-btn"); pg.wait_for_timeout(400)

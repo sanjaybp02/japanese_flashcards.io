@@ -630,3 +630,195 @@ body.mode-revision-active .back-char { font-size: clamp(3.4rem, min(22vw, 11dvh)
   .sec-btn { padding: 0 8px; }
 }
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 999px) { .tab-btn.active .tab-label { font-size: .75rem; } .tab-btn { padding: 0 6px; } }
+
+/* ═══ Study tools: quiz feedback, typing, goal ring, mistakes, stats, gojūon chart, writing ═══ */
+:root { --wrong-line: #D93A22; }
+html[data-theme="dark"] { --wrong-line: #FF7B62; }
+
+/* Wrong / right answers. The state is static; only a freshly applied answer animates (class .fx),
+   so re-rendering never replays the shake. */
+.quiz-option-btn { animation: none; }
+.quiz-option-btn.incorrect {
+  background: var(--wrong-soft); border-color: var(--wrong-line); color: var(--wrong-ink);
+  box-shadow: inset 0 0 0 1px var(--wrong-line); animation: none; opacity: 1;
+}
+.quiz-option-btn.incorrect .quiz-state-icon { color: var(--wrong-line); }
+.quiz-option-btn.correct { animation: none; box-shadow: inset 0 0 0 1px var(--known); opacity: 1; }
+.quiz-option-btn.correct .quiz-state-icon { color: var(--known); }
+.quiz-option-btn.incorrect.fx { animation: quizShake .4s ease 1 both; }
+.quiz-option-btn.correct.fx { animation: quizSuccessPop .35s ease 1 both; }
+.quiz-option-btn:disabled { color: inherit; -webkit-text-fill-color: currentColor; }
+.quiz-option-btn:disabled:not(.correct):not(.incorrect) { opacity: .55; }
+
+/* Typed answers */
+.type-form { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 360px; margin-top: 4px; }
+.type-row {
+  display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 16px; border-radius: var(--radius-opt);
+  border: 1.5px solid var(--sec-border); background: var(--card); transition: border-color .2s, background .2s;
+}
+.type-row:focus-within { border-color: var(--indigo); box-shadow: 0 0 0 3px color-mix(in srgb, var(--indigo) 20%, transparent); }
+.type-row.incorrect { background: var(--wrong-soft); border-color: var(--wrong-line); }
+.type-row.incorrect.fx { animation: quizShake .4s ease 1 both; }
+.type-row.correct { background: var(--known-soft); border-color: var(--known); }
+.type-row .quiz-state-icon { margin-right: 10px; }
+.type-row.correct .quiz-state-icon { color: var(--known); }
+.type-row.incorrect .quiz-state-icon { color: var(--wrong-line); }
+.type-input {
+  flex: 1; min-width: 0; min-height: 44px; border: none; outline: none; background: transparent; color: var(--ink);
+  font: 700 1.05rem var(--font-ui); text-transform: lowercase;
+}
+.type-input::placeholder { color: var(--muted); font-weight: 500; text-transform: none; }
+.type-input:disabled { -webkit-text-fill-color: currentColor; opacity: 1; }
+.type-go { min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; cursor: pointer; background: var(--indigo); color: var(--card); font: 800 .9rem var(--font-ui); touch-action: manipulation; }
+.type-msg { min-height: 1.2em; font-size: .85rem; font-weight: 700; text-align: center; color: var(--muted); }
+.type-msg.bad { color: var(--wrong-ink); }
+.type-msg.good { color: var(--known-ink); }
+.type-skip { align-self: center; min-height: 40px; padding: 0 14px; background: transparent; border: none; color: var(--muted); font: 700 .85rem var(--font-ui); text-decoration: underline; cursor: pointer; touch-action: manipulation; }
+
+/* Wide glyphs (combo kana such as きゃ) */
+.card-char.wide { transform: scale(.66); }
+.back-char.wide { transform: scale(.72); }
+
+/* Mistakes chip, daily-goal button */
+.miss-chip svg { color: var(--wrong-line); }
+.miss-chip.on { background: var(--wrong-line); border-color: var(--wrong-line); color: #fff; }
+.miss-chip.on svg { color: #fff; }
+.mini-ring {
+  --p: 0; width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; position: relative;
+  background: conic-gradient(var(--known-bar) calc(var(--p) * 1%), var(--line) 0); transition: background .5s;
+}
+.mini-ring::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--page); }
+.sec-btn.done { color: var(--known); border-color: var(--known); }
+.sec-btn.done .mini-ring::after { background: var(--known-soft); }
+#progress-btn { font-variant-numeric: tabular-nums; }
+.today-of { font-size: 1.1rem; font-weight: 700; color: var(--muted); }
+.today-btn-quiet { background: transparent; color: var(--ink); border: 1.5px solid var(--sec-border); }
+.today-btn-quiet:hover:not(:disabled) { background: var(--chip); }
+@media (max-width: 599px) {
+  .secondary { gap: 6px; }
+  .sec-btn { flex-direction: column; gap: 2px; min-height: 52px; padding: 4px 2px; border-radius: 18px; font-size: .7rem; line-height: 1.1; min-width: 0; }
+  .sec-btn svg { width: 18px; height: 18px; }
+  #progress-btn .mini-ring { width: 18px; height: 18px; }
+  #progress-btn .mini-ring::after { inset: 3.5px; }
+}
+
+/* Gojūon chart */
+.grid-sec-title { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 2px 2px; }
+.grid-sec-title:first-child { margin-top: 0; }
+.grid-sec-body { display: grid; gap: 8px; margin-bottom: 4px; }
+.grid-sec-body .grid-tile { min-height: 54px; }
+.grid-tile.ghost { background: transparent; border: 1.5px dashed var(--line); cursor: default; opacity: .5; pointer-events: none; }
+.grid-matrix { align-content: start; }
+.grid-matrix > .grid-sec-body, .grid-matrix > .grid-sec-title { min-width: 0; }
+.grid-tile-char { white-space: nowrap; }
+
+/* Progress & settings */
+.stats-box { max-width: 420px; max-height: 90dvh; overflow-y: auto; text-align: left; padding: 22px 20px 18px; }
+.stats-box h2 { text-align: center; margin-bottom: 14px; }
+.stats-hero { display: flex; align-items: center; gap: 18px; padding: 14px; border-radius: 20px; background: var(--chip); }
+.stats-hero .ring {
+  --p: 0; width: 84px; height: 84px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; position: relative;
+  background: conic-gradient(var(--known-bar) calc(var(--p) * 1%), var(--line) 0);
+}
+.stats-hero .ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--chip); }
+.stats-hero .ring span { position: relative; font-weight: 800; font-size: 1.05rem; }
+.stats-big { font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; }
+.stats-sub { font-size: .85rem; font-weight: 600; color: var(--muted); margin-top: 3px; }
+.stats-flame { display: flex; align-items: center; gap: 5px; }
+.stats-flame svg { width: 15px; height: 15px; color: var(--primary); }
+.stats-h { font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 2px 8px; }
+.confused { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; padding: 0; }
+.confused li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.cf-glyph { font: 900 1.5rem var(--font-jp); min-width: 2.4ch; }
+.cf-read { flex: 1; font-weight: 700; font-size: .9rem; text-transform: uppercase; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-n { font-weight: 800; font-size: .85rem; color: var(--wrong-ink); background: var(--wrong-soft); padding: 2px 10px; border-radius: 999px; }
+.stats-empty { margin: 0 0 12px; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.stats-review { width: 100%; flex: none; }
+.stats-review:disabled { opacity: .4; cursor: default; }
+.set-row { margin-bottom: 12px; }
+.set-label { font-size: .85rem; font-weight: 700; margin-bottom: 6px; }
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--seg-bg); border: 1px solid var(--line); }
+.seg-btn { flex: 1; min-height: 40px; border: none; border-radius: 999px; background: transparent; color: var(--muted); font: 700 .85rem var(--font-ui); cursor: pointer; transition: background .15s, color .15s; touch-action: manipulation; }
+.seg-btn.active { background: var(--seg-active); color: var(--seg-active-ink); box-shadow: var(--shadow-soft); }
+.stats-box > .modal-btn-cancel { margin-top: 6px; }
+
+/* Writing practice */
+.write-box { max-width: 400px; text-align: center; padding: 22px 20px 16px; }
+.write-box h2 { margin-bottom: 12px; }
+.write-stage {
+  --wn: 1; position: relative; width: min(100%, calc(300px * var(--wn))); aspect-ratio: var(--wn) / 1; margin: 0 auto 10px;
+  border-radius: 20px; background: var(--page); border: 1.5px solid var(--line); overflow: hidden;
+  background-image: linear-gradient(to right, transparent calc(50% - .5px), var(--line) calc(50% - .5px), var(--line) calc(50% + .5px), transparent calc(50% + .5px)),
+                    linear-gradient(to bottom, transparent calc(50% - .5px), var(--line) calc(50% - .5px), var(--line) calc(50% + .5px), transparent calc(50% + .5px));
+  background-size: calc(100% / var(--wn)) 100%, 100% 100%;
+}
+.write-svg, .write-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.write-canvas { touch-action: none; cursor: crosshair; }
+.write-svg { pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.w-ghost path { stroke: var(--ink); stroke-width: 6; opacity: .14; }
+.write-stage.no-guide .w-ghost { display: none; }
+.w-draw { stroke: var(--primary); stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; animation: wDraw .7s ease forwards; animation-delay: calc(var(--i) * .75s); }
+.w-num { opacity: 0; animation: wNum .2s ease forwards; animation-delay: calc(var(--i) * .75s); }
+.w-num circle { fill: var(--primary); stroke: none; }
+.w-num text { fill: #fff; stroke: none; font: 800 8px var(--font-ui); }
+@keyframes wDraw { to { stroke-dashoffset: 0; } }
+@keyframes wNum { to { opacity: 1; } }
+.write-hint { font-size: .82rem; font-weight: 600; color: var(--muted); margin: 0 0 12px !important; min-height: 2.4em; }
+.write-tools { display: flex; gap: 8px; margin-bottom: 8px; }
+.write-tools .modal-btn { min-height: 44px; font-size: .82rem; padding: 0 8px; }
+.write-credit { font-size: .68rem !important; color: var(--muted); margin: 10px 0 0 !important; font-weight: 500 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .w-draw { animation-duration: .01s; animation-delay: 0s; } .w-num { animation-delay: 0s; }
+  .quiz-option-btn.fx, .type-row.fx { animation: none !important; }
+}
+
+.grid-matrix.chart { display: block; }
+.grid-matrix.chart .grid-sec-body { margin-bottom: 6px; }
+
+/* ═══ Small phones: reclaim vertical space so Learn and Revision stay on one screen ═══ */
+@media (max-width: 599px) and (max-height: 740px) {
+  .brand-name { display: none; }
+  .footer, .kbd-hint, .swipe-hint { display: none; }
+  body { padding-top: 6px; padding-bottom: 6px; }
+  .app, .stage { gap: 6px; }
+  .mode-btn { min-height: 40px; }
+  .tab-btn, .sec-btn { min-height: 44px; }
+  .sec-btn { min-height: 46px; }
+  .card-scene { height: clamp(250px, 38dvh, 300px); }
+  body.mode-revision-active .card-scene { height: clamp(318px, 50dvh, 350px); }
+  .card-char { font-size: clamp(5rem, min(34vw, 17dvh), 8rem); }
+  body.mode-revision-active .back-char { font-size: clamp(3rem, min(18vw, 9dvh), 4.5rem); margin-bottom: 0; }
+  body.mode-revision-active .quiz-container { gap: 6px; margin-top: 2px; }
+  body.mode-revision-active .quiz-option-btn { min-height: 44px; }
+  body.mode-revision-active .type-row { padding-top: 2px; padding-bottom: 2px; }
+  .nav-btn { width: 52px; height: 52px; }
+  .mark-btn { min-height: 52px; }
+  .progress-labels { margin-bottom: 4px; }
+}
+/* Landscape phones: five secondary buttons share the right-hand column, so stack icon over label */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 999px) {
+  .secondary { gap: 5px; }
+  .sec-btn { flex-direction: column; gap: 1px; min-height: 44px; padding: 2px; font-size: .62rem; line-height: 1.1; min-width: 0; border-radius: 14px; }
+  .sec-btn svg { width: 16px; height: 16px; }
+}
+@media (max-width: 599px) and (min-height: 741px) {
+  body.mode-revision-active .card-scene { height: clamp(356px, min(94vw, 44dvh), 480px); }
+  .sec-btn { min-height: 48px; }
+}
+
+/* Desktop Today panel: the two streaks share a row so the panel never outgrows the screen */
+.today-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.today-duo .today-card { padding: 14px 16px; }
+.today-duo .today-num { font-size: 2rem; }
+.today-duo .today-label { font-size: .8rem; line-height: 1.25; }
+.today-card .today-btn-quiet { margin-top: 12px; min-height: 42px; }
+.panel-today .today-card { padding: 16px 18px; }
+.panel-today .today-duo .today-card { padding: 14px 16px; }
+@media (min-width: 1000px) {
+  .type-form { gap: 4px; }
+  .type-skip { min-height: 30px; padding: 0 10px; }
+  .type-input, .type-go { min-height: 40px; }
+  .type-msg { min-height: 1.1em; }
+}
+/* Chips in the progress row keep a 40px tap target without making the row taller than its text */
+.due-chip { min-height: 40px; margin: -10px 0; }

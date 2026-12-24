@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 BASE = os.environ.get("BASE", "http://localhost:8000")
 DECKS = ["hiragana", "katakana", "both", "numbers", "kanji"]
 fails, checks = [], 0
+def jsround(x): return int(x + 0.5)   # JS Math.round; Python's round() is half-to-even (62.5 -> 62)
 
 def check(name, got, want):
     global checks; checks += 1
@@ -15,7 +16,10 @@ def check(name, got, want):
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, service_workers="block")
-    ctx.add_init_script("localStorage.setItem('kana-skip-sync','true');localStorage.setItem('kana-theme','light');")
+    # Mark the daily goal as already reached so its "Done for today" dialog doesn't cover the controls mid-loop.
+    ctx.add_init_script("localStorage.setItem('kana-skip-sync','true');localStorage.setItem('kana-theme','light');"
+                        "(()=>{const d=new Date(),f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');"
+                        "if(!localStorage.getItem('kana-daily'))localStorage.setItem('kana-daily',JSON.stringify({d:f,cards:[],a:0,r:0,hit:true}))})();")
     pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(BASE + "/index.html"); pg.wait_for_timeout(800)
@@ -45,12 +49,12 @@ with sync_playwright() as p:
         stats = pg.inner_text("#grid-stats-label")
         js("document.getElementById('grid-close-bottom-btn').click()")
         check(f"{tag}/{deck_id} known label", ui_known_of_deck(), kn)
-        check(f"{tag}/{deck_id} percent", ui_pct(), round(kn / n * 100))
-        check(f"{tag}/{deck_id} known bar width", js("document.getElementById('known-bar').style.width"), f"{round(kn/n*100)}%")
+        check(f"{tag}/{deck_id} percent", ui_pct(), jsround(kn / n * 100))
+        check(f"{tag}/{deck_id} known bar width", js("document.getElementById('known-bar').style.width"), f"{jsround(kn/n*100)}%")
         check(f"{tag}/{deck_id} grid known tiles", tiles_known, kn)
-        check(f"{tag}/{deck_id} grid label", stats, f"{kn} / {n} mastered · {round(kn/n*100)}%")
+        check(f"{tag}/{deck_id} grid label", stats, f"{kn} / {n} mastered · {jsround(kn/n*100)}%")
         pos = pg.inner_text("#pos-label"); check(f"{tag}/{deck_id} pos denominator", int(pos.split("/")[1]), n)
-        idx = int(pos.split("/")[0]); check(f"{tag}/{deck_id} pos bar", js("document.getElementById('pos-bar').style.width"), f"{round(idx/n*100)}%")
+        idx = int(pos.split("/")[0]); check(f"{tag}/{deck_id} pos bar", js("document.getElementById('pos-bar').style.width"), f"{jsround(idx/n*100)}%")
         check(f"{tag}/{deck_id} mastery badge", js("getComputedStyle(document.getElementById('mastery-badge')).display!=='none'"), kn == n)
         # side deck list: each deck row = its own cards
         rows = js("[...document.querySelectorAll('.deck-row')].map(r=>[r.dataset.deck, r.querySelector('.deck-count').textContent])")
@@ -62,7 +66,7 @@ with sync_playwright() as p:
     sizes = {}
     for d in DECKS:
         open_deck(d); sizes[d] = len(deck_chars())
-    check("deck sizes", sizes, {"hiragana": 46, "katakana": 46, "both": 92, "numbers": 12, "kanji": 42})
+    check("deck sizes", sizes, {"hiragana": 104, "katakana": 104, "both": 208, "numbers": 12, "kanji": 42})
 
     for d in DECKS:
         open_deck(d); verify("empty")
@@ -74,8 +78,8 @@ with sync_playwright() as p:
             if "Mark" in pg.inner_text("#mark-btn"): pg.click("#mark-btn")
             exp = sum(1 for c in chars_d if c in stored_known())  # independent tally of stored known cards
             check(f"{d} card {i+1} known label", ui_known_of_deck(), exp)
-            check(f"{d} card {i+1} percent", ui_pct(), round(exp / n * 100))
-            check(f"{d} card {i+1} known bar", js("document.getElementById('known-bar').style.width"), f"{round(exp/n*100)}%")
+            check(f"{d} card {i+1} percent", ui_pct(), jsround(exp / n * 100))
+            check(f"{d} card {i+1} known bar", js("document.getElementById('known-bar').style.width"), f"{jsround(exp/n*100)}%")
             if i < n - 1:
                 pg.click("#next-btn"); pg.wait_for_timeout(330)  # nav is ignored mid-animation
                 check(f"{d} advanced to card {i+2}", int(pg.inner_text("#pos-label").split("/")[0]), i + 2)

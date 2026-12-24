@@ -97,7 +97,7 @@ const evaluator = new Function(
   return {
     H, K, N, KJ, KANJI_EMOJIS, COLORS_LIGHT, COLORS_DARK,
     generateQuizOptions, shuffleArr, buildDeck, scriptLabel, getDeckTitle,
-    renderGrid,
+    renderGrid, confusablesOf, acceptedAnswers, isTypedCorrect, recordMiss, clearMiss, isMissed, missCountFor,
     recordSrs, mergeSrs, isDue, dueCountFor, getSrs: () => srs,
     mergeKm, kmFromDoc, knownFromMeta, changedEntries, setKnown, getKmeta: () => kmeta, getKnown: () => known
   };
@@ -109,8 +109,11 @@ const env = evaluator(mockDocument, mockWindow, mockWindow.localStorage, console
 describe('Japanese Flashcards Unit & Integration Tests', () => {
 
   describe('1. Card Decks Data Integrity', () => {
-    it('Hiragana deck (H) has 46 valid unique characters', () => {
-      assert.equal(env.H.length, 46);
+    it('Hiragana deck (H) has 104 valid unique characters (46 basic + 25 voiced + 33 combos)', () => {
+      assert.equal(env.H.length, 104);
+      assert.equal(env.H.filter(c => !c.v && !c.y).length, 46);
+      assert.equal(env.H.filter(c => c.v).length, 25);
+      assert.equal(env.H.filter(c => c.y).length, 33);
       const chars = new Set();
       env.H.forEach(card => {
         assert.ok(card.c && typeof card.c === 'string', 'Character must be a non-empty string');
@@ -121,8 +124,8 @@ describe('Japanese Flashcards Unit & Integration Tests', () => {
       });
     });
 
-    it('Katakana deck (K) has 46 valid unique characters', () => {
-      assert.equal(env.K.length, 46);
+    it('Katakana deck (K) has 104 valid unique characters (46 basic + 25 voiced + 33 combos)', () => {
+      assert.equal(env.K.length, 104);
       const chars = new Set();
       env.K.forEach(card => {
         assert.ok(card.c && typeof card.c === 'string');
@@ -188,11 +191,11 @@ describe('Japanese Flashcards Unit & Integration Tests', () => {
 
   describe('3. Deck Building & Shuffling', () => {
     it('builds decks correctly for all script modes', () => {
-      assert.equal(env.buildDeck('hiragana', false).length, 46);
-      assert.equal(env.buildDeck('katakana', false).length, 46);
+      assert.equal(env.buildDeck('hiragana', false).length, 104);
+      assert.equal(env.buildDeck('katakana', false).length, 104);
       assert.equal(env.buildDeck('numbers', false).length, 12);
       assert.equal(env.buildDeck('kanji', false).length, 42);
-      assert.equal(env.buildDeck('both', false).length, 92);
+      assert.equal(env.buildDeck('both', false).length, 208);
     });
 
     it('shuffleArr preserves all elements', () => {
@@ -460,7 +463,7 @@ describe('Japanese Flashcards Unit & Integration Tests', () => {
 
       // Switch to Katakana tab with shuffle active
       const katakanaDeck = env.buildDeck('katakana', isShuffled);
-      assert.equal(katakanaDeck.length, 46);
+      assert.equal(katakanaDeck.length, 104);
       assert.equal(katakanaDeck.filter(c => known.has(c.c)).length, 1);
 
       // Switch to Numbers tab with shuffle active
@@ -596,6 +599,80 @@ describe('Japanese Flashcards Unit & Integration Tests', () => {
       env.setKnown('ん', false);
       assert.ok(!env.getKnown().has('ん'));
       assert.equal(env.getKmeta()['ん'].k, 0, 'unmarking leaves a tombstone');
+    });
+  });
+  describe('14. Study tools', () => {
+    it('look-alike distractors: し is confused with つ/ン-style shapes, voiced pairs with their base', () => {
+      assert.ok(env.confusablesOf('シ').includes('ツ'));
+      assert.ok(env.confusablesOf('ソ').includes('ン'));
+      assert.ok(env.confusablesOf('さ').includes('ち'));
+      assert.ok(env.confusablesOf('ぬ').includes('め'));
+      assert.ok(env.confusablesOf('か').includes('が'));
+      assert.ok(env.confusablesOf('は').includes('ば') && env.confusablesOf('は').includes('ぱ'));
+      assert.ok(env.confusablesOf('きゃ').includes('きゅ'));
+      assert.ok(env.confusablesOf('日').includes('目'));
+    });
+
+    it('quiz options prefer look-alikes when they exist and stay unique', () => {
+      let withLookalike = 0;
+      for (let i = 0; i < 40; i++) {
+        const quiz = env.generateQuizOptions(env.H.find(c => c.c === 'ぬ'));
+        const texts = quiz.options.map(o => o.text);
+        assert.equal(new Set(texts).size, 3);
+        if (texts.includes('ME')) withLookalike++;
+      }
+      assert.equal(withLookalike, 40, 'め (ME) is a look-alike of ぬ and must always be offered');
+    });
+
+    it('typed answers accept the main romaji, common alternates, numerals, readings and meanings', () => {
+      const find = c => [...env.H, ...env.K, ...env.N, ...env.KJ].find(x => x.c === c);
+      assert.ok(env.isTypedCorrect(find('し'), 'shi'));
+      assert.ok(env.isTypedCorrect(find('し'), ' SI '));
+      assert.ok(env.isTypedCorrect(find('つ'), 'tu'));
+      assert.ok(env.isTypedCorrect(find('ふ'), 'hu'));
+      assert.ok(env.isTypedCorrect(find('じゃ'), 'zya'));
+      assert.ok(env.isTypedCorrect(find('ぢ'), 'di'));
+      assert.ok(env.isTypedCorrect(find('ん'), 'nn'));
+      assert.ok(env.isTypedCorrect(find('三'), 'san') && env.isTypedCorrect(find('三'), '3'));
+      assert.ok(env.isTypedCorrect(find('日'), 'sun') && env.isTypedCorrect(find('日'), 'hi') && env.isTypedCorrect(find('日'), 'nichi'));
+      assert.ok(env.isTypedCorrect(find('田'), 'rice field'));
+      assert.ok(!env.isTypedCorrect(find('し'), 'ci'));
+      assert.ok(!env.isTypedCorrect(find('日'), 'moon'));
+    });
+
+    it('every card has at least one accepted typed answer', () => {
+      [...env.H, ...env.K, ...env.N, ...env.KJ].forEach(c => assert.ok(env.acceptedAnswers(c).size >= 1, c.c));
+    });
+
+    it('fast correct answers climb two boxes, slow ones hold their box, wrong ones reset', () => {
+      const srs = env.getSrs();
+      delete srs['ひ'];
+      env.recordSrs('ひ', true, 1200);
+      assert.equal(srs['ひ'].s, 1, 'fast first answer: -1 + 2');
+      env.recordSrs('ひ', true, 1200);
+      assert.equal(srs['ひ'].s, 3);
+      env.recordSrs('ひ', true, 15000);
+      assert.equal(srs['ひ'].s, 3, 'a slow correct answer does not advance');
+      env.recordSrs('ひ', true, 5000);
+      assert.equal(srs['ひ'].s, 4, 'a normal-speed correct answer advances one box');
+      env.recordSrs('ひ', false, 1200);
+      assert.equal(srs['ひ'].s, 0);
+    });
+
+    it('mistakes are tracked until answered correctly again', () => {
+      env.recordMiss('む'); env.recordMiss('む');
+      assert.ok(env.isMissed('む'));
+      assert.ok(env.missCountFor('hiragana') >= 1);
+      env.clearMiss('む');
+      assert.ok(!env.isMissed('む'));
+    });
+
+    it('the gojūon chart groups hiragana by row', () => {
+      const rows = {};
+      env.H.filter(c => !c.v && !c.y).forEach(c => { (rows[c.g] = rows[c.g] || []).push(c.c); });
+      assert.deepEqual(rows['K'], ['か','き','く','け','こ']);
+      assert.deepEqual(rows['Y'], ['や','ゆ','よ']);
+      assert.equal(env.H.filter(c => c.g === 'P').map(c => c.c).join(''), 'ぱぴぷぺぽ');
     });
   });
 });

@@ -40,7 +40,24 @@ const H = [
   {c:"ま",r:"ma",g:"M"},{c:"み",r:"mi",g:"M"},{c:"む",r:"mu",g:"M"},{c:"め",r:"me",g:"M"},{c:"も",r:"mo",g:"M"},
   {c:"や",r:"ya",g:"Y"},{c:"ゆ",r:"yu",g:"Y"},{c:"よ",r:"yo",g:"Y"},
   {c:"ら",r:"ra",g:"R"},{c:"り",r:"ri",g:"R"},{c:"る",r:"ru",g:"R"},{c:"れ",r:"re",g:"R"},{c:"ろ",r:"ro",g:"R"},
-  {c:"わ",r:"wa",g:"W"},{c:"を",r:"wo",g:"W"},{c:"ん",r:"n",g:"N (solo)"}
+  {c:"わ",r:"wa",g:"W"},{c:"を",r:"wo",g:"W"},{c:"ん",r:"n",g:"N (solo)"},
+  // Voiced (dakuten / handakuten) and combo (yoon) kana
+  {c:"が",r:"ga",g:"G",v:1},{c:"ぎ",r:"gi",g:"G",v:1},{c:"ぐ",r:"gu",g:"G",v:1},{c:"げ",r:"ge",g:"G",v:1},{c:"ご",r:"go",g:"G",v:1},
+  {c:"ざ",r:"za",g:"Z",v:1},{c:"じ",r:"ji",g:"Z",v:1},{c:"ず",r:"zu",g:"Z",v:1},{c:"ぜ",r:"ze",g:"Z",v:1},{c:"ぞ",r:"zo",g:"Z",v:1},
+  {c:"だ",r:"da",g:"D",v:1},{c:"ぢ",r:"ji",g:"D",v:1},{c:"づ",r:"zu",g:"D",v:1},{c:"で",r:"de",g:"D",v:1},{c:"ど",r:"do",g:"D",v:1},
+  {c:"ば",r:"ba",g:"B",v:1},{c:"び",r:"bi",g:"B",v:1},{c:"ぶ",r:"bu",g:"B",v:1},{c:"べ",r:"be",g:"B",v:1},{c:"ぼ",r:"bo",g:"B",v:1},
+  {c:"ぱ",r:"pa",g:"P",v:1},{c:"ぴ",r:"pi",g:"P",v:1},{c:"ぷ",r:"pu",g:"P",v:1},{c:"ぺ",r:"pe",g:"P",v:1},{c:"ぽ",r:"po",g:"P",v:1},
+  {c:"きゃ",r:"kya",g:"KY",y:1},{c:"きゅ",r:"kyu",g:"KY",y:1},{c:"きょ",r:"kyo",g:"KY",y:1},
+  {c:"しゃ",r:"sha",g:"SH",y:1},{c:"しゅ",r:"shu",g:"SH",y:1},{c:"しょ",r:"sho",g:"SH",y:1},
+  {c:"ちゃ",r:"cha",g:"CH",y:1},{c:"ちゅ",r:"chu",g:"CH",y:1},{c:"ちょ",r:"cho",g:"CH",y:1},
+  {c:"にゃ",r:"nya",g:"NY",y:1},{c:"にゅ",r:"nyu",g:"NY",y:1},{c:"にょ",r:"nyo",g:"NY",y:1},
+  {c:"ひゃ",r:"hya",g:"HY",y:1},{c:"ひゅ",r:"hyu",g:"HY",y:1},{c:"ひょ",r:"hyo",g:"HY",y:1},
+  {c:"みゃ",r:"mya",g:"MY",y:1},{c:"みゅ",r:"myu",g:"MY",y:1},{c:"みょ",r:"myo",g:"MY",y:1},
+  {c:"りゃ",r:"rya",g:"RY",y:1},{c:"りゅ",r:"ryu",g:"RY",y:1},{c:"りょ",r:"ryo",g:"RY",y:1},
+  {c:"ぎゃ",r:"gya",g:"GY",y:1},{c:"ぎゅ",r:"gyu",g:"GY",y:1},{c:"ぎょ",r:"gyo",g:"GY",y:1},
+  {c:"じゃ",r:"ja",g:"J",y:1},{c:"じゅ",r:"ju",g:"J",y:1},{c:"じょ",r:"jo",g:"J",y:1},
+  {c:"びゃ",r:"bya",g:"BY",y:1},{c:"びゅ",r:"byu",g:"BY",y:1},{c:"びょ",r:"byo",g:"BY",y:1},
+  {c:"ぴゃ",r:"pya",g:"PY",y:1},{c:"ぴゅ",r:"pyu",g:"PY",y:1},{c:"ぴょ",r:"pyo",g:"PY",y:1}
 ];
 const K = [
   {c:"ア",r:"a",g:"Vowels"},{c:"イ",r:"i",g:"Vowels"},{c:"ウ",r:"u",g:"Vowels"},{c:"エ",r:"e",g:"Vowels"},{c:"オ",r:"o",g:"Vowels"},
@@ -52,7 +69,24 @@ const K = [
   {c:"マ",r:"ma",g:"M"},{c:"ミ",r:"mi",g:"M"},{c:"ム",r:"mu",g:"M"},{c:"メ",r:"me",g:"M"},{c:"モ",r:"mo",g:"M"},
   {c:"ヤ",r:"ya",g:"Y"},{c:"ユ",r:"yu",g:"Y"},{c:"ヨ",r:"yo",g:"Y"},
   {c:"ラ",r:"ra",g:"R"},{c:"リ",r:"ri",g:"R"},{c:"ル",r:"ru",g:"R"},{c:"レ",r:"re",g:"R"},{c:"ロ",r:"ro",g:"R"},
-  {c:"ワ",r:"wa",g:"W"},{c:"ヲ",r:"wo",g:"W"},{c:"ン",r:"n",g:"N (solo)"}
+  {c:"ワ",r:"wa",g:"W"},{c:"ヲ",r:"wo",g:"W"},{c:"ン",r:"n",g:"N (solo)"},
+  // Voiced (dakuten / handakuten) and combo (yoon) kana
+  {c:"ガ",r:"ga",g:"G",v:1},{c:"ギ",r:"gi",g:"G",v:1},{c:"グ",r:"gu",g:"G",v:1},{c:"ゲ",r:"ge",g:"G",v:1},{c:"ゴ",r:"go",g:"G",v:1},
+  {c:"ザ",r:"za",g:"Z",v:1},{c:"ジ",r:"ji",g:"Z",v:1},{c:"ズ",r:"zu",g:"Z",v:1},{c:"ゼ",r:"ze",g:"Z",v:1},{c:"ゾ",r:"zo",g:"Z",v:1},
+  {c:"ダ",r:"da",g:"D",v:1},{c:"ヂ",r:"ji",g:"D",v:1},{c:"ヅ",r:"zu",g:"D",v:1},{c:"デ",r:"de",g:"D",v:1},{c:"ド",r:"do",g:"D",v:1},
+  {c:"バ",r:"ba",g:"B",v:1},{c:"ビ",r:"bi",g:"B",v:1},{c:"ブ",r:"bu",g:"B",v:1},{c:"ベ",r:"be",g:"B",v:1},{c:"ボ",r:"bo",g:"B",v:1},
+  {c:"パ",r:"pa",g:"P",v:1},{c:"ピ",r:"pi",g:"P",v:1},{c:"プ",r:"pu",g:"P",v:1},{c:"ペ",r:"pe",g:"P",v:1},{c:"ポ",r:"po",g:"P",v:1},
+  {c:"キャ",r:"kya",g:"KY",y:1},{c:"キュ",r:"kyu",g:"KY",y:1},{c:"キョ",r:"kyo",g:"KY",y:1},
+  {c:"シャ",r:"sha",g:"SH",y:1},{c:"シュ",r:"shu",g:"SH",y:1},{c:"ショ",r:"sho",g:"SH",y:1},
+  {c:"チャ",r:"cha",g:"CH",y:1},{c:"チュ",r:"chu",g:"CH",y:1},{c:"チョ",r:"cho",g:"CH",y:1},
+  {c:"ニャ",r:"nya",g:"NY",y:1},{c:"ニュ",r:"nyu",g:"NY",y:1},{c:"ニョ",r:"nyo",g:"NY",y:1},
+  {c:"ヒャ",r:"hya",g:"HY",y:1},{c:"ヒュ",r:"hyu",g:"HY",y:1},{c:"ヒョ",r:"hyo",g:"HY",y:1},
+  {c:"ミャ",r:"mya",g:"MY",y:1},{c:"ミュ",r:"myu",g:"MY",y:1},{c:"ミョ",r:"myo",g:"MY",y:1},
+  {c:"リャ",r:"rya",g:"RY",y:1},{c:"リュ",r:"ryu",g:"RY",y:1},{c:"リョ",r:"ryo",g:"RY",y:1},
+  {c:"ギャ",r:"gya",g:"GY",y:1},{c:"ギュ",r:"gyu",g:"GY",y:1},{c:"ギョ",r:"gyo",g:"GY",y:1},
+  {c:"ジャ",r:"ja",g:"J",y:1},{c:"ジュ",r:"ju",g:"J",y:1},{c:"ジョ",r:"jo",g:"J",y:1},
+  {c:"ビャ",r:"bya",g:"BY",y:1},{c:"ビュ",r:"byu",g:"BY",y:1},{c:"ビョ",r:"byo",g:"BY",y:1},
+  {c:"ピャ",r:"pya",g:"PY",y:1},{c:"ピュ",r:"pyu",g:"PY",y:1},{c:"ピョ",r:"pyo",g:"PY",y:1}
 ];
 const N = [
   {c:"一",r:"ichi",g:"Ones",n:"1"},{c:"二",r:"ni",g:"Ones",n:"2"},{c:"三",r:"san",g:"Ones",n:"3"},
@@ -185,13 +219,13 @@ const I18N = {
     "mark":"覚えた", "marked":"習得済み", "grid":"一覧", "shuffle":"シャッフル", "reset":"リセット",
     "prev":"前のカード", "next":"次のカード", "speak":"発音を再生",
     "badge.pron":"発音", "badge.meaning":"意味と読み", "badge.select":"正しい答えを選ぼう", "badge.numbers":"数字",
-    "known.label":"習得 {n}個 · {p}%", "streak":"{n}連続", "due":"復習 {n}件", "dueOnly":"復習のみ ({n})", "mastered":"マスター",
+    "known.label":"習得 {n}個 · {p}%", "streak":"{n}連続", "due":"復習 {n}件", "dueOnly":"復習のみ（{n}）", "mastered":"マスター",
     "due.title":"復習が必要なカードだけを表示",
     "footer.made":"心を込めて", "footer.by":"制作",
     "login.title":"進捗を保存", "login.desc":"ログインすると「覚えた」カードがすべての端末で自動的に同期されます。",
-    "login.google":"Googleで続ける", "login.skip":"今はスキップ (同期なし)",
-    "reset.title":"{deck}の進捗をリセット?", "reset.desc":"{deck}デッキの「覚えた」カードがすべて消去されます。この操作は元に戻せません。",
-    "cancel":"キャンセル", "kbd.title":"キーボードショートカット", "kbd.close":"OK!",
+    "login.google":"Googleで続ける", "login.skip":"今はスキップ（同期なし）",
+    "reset.title":"{deck}の進捗をリセット？", "reset.desc":"{deck}デッキの「覚えた」カードがすべて消去されます。この操作は元に戻せません。",
+    "cancel":"キャンセル", "kbd.title":"キーボードショートカット", "kbd.close":"OK！",
     "kbd.flip":"カードをめくる", "kbd.nav":"前 / 次のカード", "kbd.quiz":"クイズの選択肢を選ぶ", "kbd.mark":"覚えた / 解除",
     "kbd.grid":"進捗一覧を開く", "kbd.sound":"発音を再生", "kbd.help":"ショートカット表示の切り替え",
     "grid.title":"{deck} 進捗一覧", "grid.all":"すべて", "grid.known":"習得済み", "grid.todo":"未習得", "grid.close":"閉じる",
@@ -200,18 +234,67 @@ const I18N = {
     "side.decks":"デッキ", "side.today":"今日", "side.due":"件が復習待ち", "side.review":"復習をはじめる",
     "side.overall":"全体の習得率", "side.of":"{total}枚中 {n}枚", "side.streak":"クイズ連続正解",
     "acct.menu":"アカウントメニュー", "acct.signin":"ログインして同期", "acct.signout":"ログアウト",
-    "acct.on":"クラウド同期オン ({who})", "acct.off":"オフライン / 未ログイン (タップしてログイン)",
+    "acct.on":"クラウド同期オン（{who}）", "acct.off":"オフライン / 未ログイン（タップしてログイン）",
     "theme.toDark":"ダークモードに切り替え", "theme.toLight":"ライトモードに切り替え",
-    "sound.mute":"効果音をミュート", "sound.unmute":"効果音をオン", "kbd.btn":"キーボードショートカット (?)",
+    "sound.mute":"効果音をミュート", "sound.unmute":"効果音をオン", "kbd.btn":"キーボードショートカット（？）",
     "lang.switch":"Switch to English", "lang.btn":"EN",
-    "toast.soundOn":"効果音オン", "toast.soundOff":"効果音オフ", "toast.streak":"クイズ {n}連続正解!",
-    "toast.mastered":"{deck}をマスター!", "toast.shuffled":"シャッフルしました", "toast.unshuffled":"元の順番に戻しました",
+    "toast.soundOn":"効果音オン", "toast.soundOff":"効果音オフ", "toast.streak":"クイズ {n}連続正解！",
+    "toast.mastered":"{deck}をマスター！", "toast.shuffled":"シャッフルしました", "toast.unshuffled":"元の順番に戻しました",
     "toast.resetDone":"{deck}の進捗をリセットしました", "toast.syncDown":"現在、同期を利用できません",
     "toast.dueOn":"復習が必要なカードを表示中", "toast.dueOff":"全カードを表示中",
     "g.Vowels":"母音", "g.Nature":"自然", "g.Ones":"一の位", "g.Directions":"方角", "g.Daily Life":"日常", "g.People":"人",
     "g.Body":"体", "g.Concepts":"概念", "g.Actions":"動作", "g.Time":"時", "g.Thousands":"千", "g.Tens":"十の位", "g.Hundreds":"百"
   }
 };
+
+// Strings added with the study tools (goal, mistakes, typing, writing, progress & settings).
+Object.assign(I18N.en, {
+  "badge.again":"Not quite. Try another", "badge.right":"Correct!", "badge.rightRetry":"Got it", "badge.answer":"Answer", "badge.type":"Type the answer",
+  "type.ph.kana":"Type the romaji", "type.ph.kanji":"Type a reading or meaning", "type.check":"Check", "type.skip":"Show answer",
+  "type.wrong":"Not quite. Try again.", "type.hint":"Hint: starts with “{l}”", "type.answer":"Answer: {a}",
+  "write":"Write", "prog":"Progress", "kbd.write":"Writing practice",
+  "miss.chip":"Mistakes ({n})", "miss.only":"Mistakes only ({n})", "miss.title":"Review only the cards you missed",
+  "toast.missOn":"Reviewing your mistakes", "toast.missOff":"Showing the full deck", "toast.auto":"{c} mastered automatically",
+  "stats.title":"Progress & settings", "stats.cards":"{n} / {goal} cards today", "stats.acc":"{p}% correct first try",
+  "stats.accNone":"No quiz answers yet today", "stats.days":"{n}-day streak", "stats.confused":"Most confused",
+  "stats.none":"No mistakes yet. Nice!", "stats.miss":"×{n}", "stats.review":"Review mistakes ({n})", "stats.settings":"Settings",
+  "set.goal":"Daily goal (cards)", "set.qtype":"Quiz type", "set.pace":"Review pace",
+  "qt.choice":"Choices", "qt.typing":"Typing", "qt.mixed":"Mixed",
+  "pace.intense":"Intensive", "pace.standard":"Standard", "pace.relaxed":"Relaxed",
+  "done.title":"Done for today!", "done.desc":"You studied {n} cards today.", "done.more":"Keep going", "done.stats":"See progress",
+  "write.title":"Write {c}", "write.animate":"Show strokes", "write.guide":"Guide", "write.clear":"Clear", "write.close":"Close",
+  "write.credit":"Stroke data: KanjiVG (CC BY-SA 3.0)", "write.loading":"Loading stroke data…",
+  "write.missing":"No stroke data for this character.", "write.hint":"Draw with your finger or mouse. “Show strokes” replays the order.",
+  "side.goal":"cards today", "side.days":"day streak",
+  "grid.basic":"Basic", "grid.voiced":"Voiced & semi-voiced", "grid.combo":"Combos",
+  "g.G":"Voiced G", "g.Z":"Voiced Z", "g.D":"Voiced D", "g.B":"Voiced B", "g.P":"Semi-voiced P",
+  "g.KY":"Combo KY", "g.SH":"Combo SH", "g.CH":"Combo CH", "g.NY":"Combo NY", "g.HY":"Combo HY", "g.MY":"Combo MY",
+  "g.RY":"Combo RY", "g.GY":"Combo GY", "g.J":"Combo J", "g.BY":"Combo BY", "g.PY":"Combo PY"
+});
+Object.assign(I18N.ja, {
+  "badge.again":"おしい！ほかの答えを選ぼう", "badge.right":"正解！", "badge.rightRetry":"正解です", "badge.answer":"答え", "badge.type":"答えを入力しよう",
+  "type.ph.kana":"ローマ字で入力", "type.ph.kanji":"読みか意味を入力", "type.check":"確認", "type.skip":"答えを見る",
+  "type.wrong":"違います。もう一度。", "type.hint":"ヒント：「{l}」から始まります", "type.answer":"答え：{a}",
+  "write":"書く", "prog":"進捗", "kbd.write":"書き取り練習",
+  "miss.chip":"間違い {n}件", "miss.only":"間違いのみ（{n}）", "miss.title":"間違えたカードだけを復習",
+  "toast.missOn":"間違えたカードを復習中", "toast.missOff":"全カードを表示中", "toast.auto":"「{c}」を自動で習得済みにしました",
+  "stats.title":"進捗と設定", "stats.cards":"今日 {n} / {goal} 枚", "stats.acc":"初回正解率 {p}%",
+  "stats.accNone":"今日はまだクイズに回答していません", "stats.days":"{n}日連続", "stats.confused":"よく間違えるカード",
+  "stats.none":"まだ間違いはありません。いい調子！", "stats.miss":"{n}回", "stats.review":"間違いを復習（{n}）", "stats.settings":"設定",
+  "set.goal":"1日の目標（枚）", "set.qtype":"クイズの形式", "set.pace":"復習ペース",
+  "qt.choice":"選択", "qt.typing":"入力", "qt.mixed":"ミックス",
+  "pace.intense":"集中", "pace.standard":"標準", "pace.relaxed":"ゆったり",
+  "done.title":"今日の目標を達成！", "done.desc":"今日は{n}枚を学習しました。", "done.more":"続ける", "done.stats":"進捗を見る",
+  "write.title":"「{c}」を書く", "write.animate":"筆順を見る", "write.guide":"お手本", "write.clear":"消す", "write.close":"閉じる",
+  "write.credit":"筆順データ：KanjiVG（CC BY-SA 3.0）", "write.loading":"筆順データを読み込み中…",
+  "write.missing":"この文字の筆順データがありません。", "write.hint":"指かマウスで書いてみましょう。「筆順を見る」で書き順を確認できます。",
+  "side.goal":"今日の学習枚数", "side.days":"連続日数",
+  "grid.basic":"清音", "grid.voiced":"濁音・半濁音", "grid.combo":"拗音",
+  "g.G":"濁音 が行", "g.Z":"濁音 ざ行", "g.D":"濁音 だ行", "g.B":"濁音 ば行", "g.P":"半濁音 ぱ行",
+  "g.KY":"拗音 き", "g.SH":"拗音 し", "g.CH":"拗音 ち", "g.NY":"拗音 に", "g.HY":"拗音 ひ", "g.MY":"拗音 み",
+  "g.RY":"拗音 り", "g.GY":"拗音 ぎ", "g.J":"拗音 じ", "g.BY":"拗音 び", "g.PY":"拗音 ぴ"
+});
+
 let lang = "en";
 try { lang = localStorage.getItem("kana-lang") === "ja" ? "ja" : "en"; } catch(e){}
 function t(key, vars){
@@ -470,13 +553,71 @@ function mergeSrs(a, b){
   }
   return out;
 }
-function recordSrs(ch, correct){
+// Speed matters: a quick correct answer (<= FAST_MS) jumps two boxes, a normal one climbs one,
+// and a hesitant one (>= SLOW_MS) holds its box. The "pace" setting stretches or squeezes every interval.
+const FAST_MS = 3000, SLOW_MS = 10000;
+const PACE = { intense: 0.5, standard: 1, relaxed: 1.6 };
+function recordSrs(ch, correct, ms){
   const now = Date.now();
   const prev = srs[ch] ? srs[ch].s : -1;
-  const box = correct ? Math.min(prev + 1, SRS_DAYS.length - 1) : 0;
-  const wait = correct ? SRS_DAYS[box] * 86400000 : SRS_RETRY_MS;
+  const top = SRS_DAYS.length - 1;
+  let box = 0;
+  if(correct){
+    const step = (ms != null && ms <= FAST_MS) ? 2 : (ms != null && ms >= SLOW_MS) ? 0 : 1;
+    box = Math.max(0, Math.min(prev + step, top));
+  }
+  const mult = PACE[settings.pace] || 1;
+  const wait = correct ? SRS_DAYS[box] * 86400000 * mult : SRS_RETRY_MS;
   srs[ch] = { s: box, d: now + Math.max(wait, correct ? 3600000 : 0), t: now };
+  return srs[ch];
 }
+
+// Local-only study preferences and daily bookkeeping.
+const SETTINGS_KEY = "kana-settings", DAILY_KEY = "kana-daily", DAYS_KEY = "kana-days", MISS_KEY = "kana-miss";
+function readJSON(key, fallback){
+  try { const raw = localStorage.getItem(key); if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object") return o; } } catch(e){}
+  return fallback;
+}
+function writeJSON(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){} }
+function loadSettings(){
+  const s = readJSON(SETTINGS_KEY, {});
+  return {
+    goal: [10, 20, 50].includes(s.goal) ? s.goal : 20,
+    qtype: ["choice", "typing", "mixed"].includes(s.qtype) ? s.qtype : "choice",
+    pace: PACE[s.pace] ? s.pace : "standard"
+  };
+}
+let settings = loadSettings();
+function saveSettings(){ writeJSON(SETTINGS_KEY, settings); }
+
+function fmtDay(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function todayStr(){ return fmtDay(new Date()); }
+function freshDaily(){ return { d: todayStr(), cards: [], a: 0, r: 0, hit: false }; }
+function loadDaily(){
+  const o = readJSON(DAILY_KEY, null);
+  return (o && o.d === todayStr() && Array.isArray(o.cards)) ? { a: 0, r: 0, hit: false, ...o } : freshDaily();
+}
+let daily = loadDaily();
+let studyDays = (() => { const a = readJSON(DAYS_KEY, []); return Array.isArray(a) ? a : []; })();
+let miss = readJSON(MISS_KEY, {}); // { char: { n: total misses, o: 1 while still unresolved, t } }
+function dayStreak(){
+  const have = new Set(studyDays);
+  const d = new Date();
+  if(!have.has(fmtDay(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while(have.has(fmtDay(d))){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function recordMiss(ch){
+  const e = miss[ch] || { n: 0 };
+  miss[ch] = { n: e.n + 1, o: 1, t: Date.now() };
+  writeJSON(MISS_KEY, miss);
+}
+function clearMiss(ch){
+  if(miss[ch] && miss[ch].o){ miss[ch] = { ...miss[ch], o: 0 }; writeJSON(MISS_KEY, miss); }
+}
+function isMissed(ch){ return !!(miss[ch] && miss[ch].o); }
+function missCountFor(s){ return scriptCards(s).filter(c => isMissed(c.c)).length; }
 function isDue(ch){ const e = srs[ch]; return !!e && e.d <= Date.now(); }
 function scriptCards(s){
   return s==="hiragana"?[...H]:s==="katakana"?[...K]:s==="numbers"?[...N]:s==="kanji"?[...KJ]:[...H,...K];
@@ -486,7 +627,7 @@ function dueCountFor(s){ return scriptCards(s).filter(c=>isDue(c.c)).length; }
 let script="hiragana", deck=[...H], idx=0;
 let kmeta=loadLocalKmeta(), known=knownFromMeta(kmeta);
 let flipped=false, shuffled=false, animating=false;
-let srs=loadLocalSrs(), dueOnly=false;
+let srs=loadLocalSrs(), dueOnly=false, mistakesOnly=false;
 let currentUser=null, unsubSnapshot=null, syncEnabled=(localStorage.getItem("kana-skip-sync") === "true");
 
 // Mode State & Quiz Engine
@@ -501,57 +642,162 @@ const quizContainer = document.getElementById("quiz-container");
 const learnBackContent = document.getElementById("learn-back-content");
 const backBadge = document.getElementById("back-badge");
 
+// Look-alike groups: wrong answers drawn from these teach the difference that actually trips people up.
+const LOOKALIKES = [
+  "さち","ぬめ","ねれわ","るろ","はほ","まも","いり","こに","あお","のぬ","きさ","くへ","うつ","そん","ゆや","ふう","おを",
+  "シツソン","ノメ","クタ","ケヤ","コユ","ウワ","フワ","ヌス","マム","チテ","ミニ","アマ","ラフ","ナメ","セヒ",
+  "日目","日白","人入","大太","大犬","木本","土士","十千","田由","左右","上下","女子","口目","月日","電雨","山川","校学","年生","大天","小少","見目","東西","南北",
+  "二三","七十","千十","六八","四五","一二"
+];
+let confusableMap = null;
+function buildConfusables(){
+  const map = new Map();
+  const link = (a, b) => {
+    if (a === b) return;
+    if (!map.has(a)) map.set(a, new Set());
+    if (!map.has(b)) map.set(b, new Set());
+    map.get(a).add(b); map.get(b).add(a);
+  };
+  LOOKALIKES.forEach(g => { const a = [...g]; a.forEach(x => a.forEach(y => link(x, y))); });
+  // Voiced / semi-voiced pairs (か-が, は-ば-ぱ) and combo siblings (きゃ-きゅ-ぎゃ) share a base glyph.
+  const kana = [...H, ...K];
+  kana.forEach(x => kana.forEach(y => {
+    if (x.c === y.c || !!x.y !== !!y.y) return;
+    const xs = [...x.c.normalize("NFD")], ys = [...y.c.normalize("NFD")];
+    if (xs[0] === ys[0]) link(x.c, y.c);
+  }));
+  return map;
+}
+function confusablesOf(ch){
+  if (!confusableMap) confusableMap = buildConfusables();
+  return confusableMap.has(ch) ? [...confusableMap.get(ch)] : [];
+}
+
 function generateQuizOptions(card) {
   const correctText = card.r.toUpperCase();
-  const pool = deck.length >= 3 ? deck : [...H, ...K, ...KJ, ...N];
+  const everything = [...H, ...K, ...KJ, ...N];
   const distractors = [];
   const usedTexts = new Set([correctText]);
-  
-  const shuffledPool = shuffleArr(pool);
-  for (const item of shuffledPool) {
-    const itemText = item.r.toUpperCase();
-    if (!usedTexts.has(itemText)) {
-      usedTexts.add(itemText);
-      distractors.push(itemText);
-      if (distractors.length === 2) break;
+  const take = list => {
+    for (const item of list) {
+      const text = item.r.toUpperCase();
+      if (!usedTexts.has(text)) {
+        usedTexts.add(text);
+        distractors.push(text);
+        if (distractors.length === 2) return;
+      }
     }
-  }
-  
+  };
+  // 1) look-alikes, 2) the rest of the active deck, 3) anything
+  take(shuffleArr(confusablesOf(card.c)).map(ch => everything.find(c => c.c === ch)).filter(Boolean));
+  if (distractors.length < 2) take(shuffleArr(deck.length >= 3 ? deck : everything));
+  if (distractors.length < 2) take(shuffleArr(everything));
+
   const options = shuffleArr([
     { text: correctText, isCorrect: true },
     ...distractors.map(text => ({ text, isCorrect: false }))
   ]);
-  
-  return { options, answered: false, selectedIndex: null };
+
+  quizSeq++;
+  return {
+    id: quizSeq, type: pickQuizType(card), options,
+    answered: false, selectedIndex: null,
+    wrong: [], typedMisses: 0, firstTry: true, gaveUp: false, fresh: null, shownAt: Date.now(), refocus: false
+  };
+}
+let quizSeq = 0;
+function pickQuizType(card){
+  if (settings.qtype === "typing") return "typing";
+  if (settings.qtype === "mixed") return (srs[card.c] && srs[card.c].s >= 1) ? "typing" : "choice";
+  return "choice";
 }
 
-function selectQuizOption(index) {
-  if (!currentQuiz || currentQuiz.answered) return;
-  currentQuiz.answered = true;
-  currentQuiz.selectedIndex = index;
-  
-  const selectedOpt = currentQuiz.options[index];
-  recordSrs(deck[idx].c, selectedOpt.isCorrect);
-  saveKnown();
-  if (selectedOpt.isCorrect) {
+// ── Typed answers ──
+const ROMAJI_ALT = {
+  shi:["si"], chi:["ti"], tsu:["tu"], fu:["hu"], ji:["zi","di"], zu:["du"],
+  sha:["sya"], shu:["syu"], sho:["syo"], cha:["tya","cya"], chu:["tyu","cyu"], cho:["tyo","cyo"],
+  ja:["zya","jya"], ju:["zyu","jyu"], jo:["zyo","jyo"], n:["nn","n'"], wo:["o"]
+};
+function normAnswer(s){ return String(s).toLowerCase().trim().replace(/\s+/g, " "); }
+function acceptedAnswers(card){
+  if (card.r.includes("·")) {
+    const [read, mean] = card.r.split("·");
+    return new Set([...read.split(","), ...mean.split("/")].map(normAnswer).filter(Boolean));
+  }
+  const base = normAnswer(card.r.split(",")[0]);
+  const out = new Set([base, ...(ROMAJI_ALT[base] || [])]);
+  if (card.n) out.add(String(card.n));
+  return out;
+}
+function isTypedCorrect(card, text){ return acceptedAnswers(card).has(normAnswer(text)); }
+function displayAnswer(card){ return card.r.includes("·") ? card.r.split("·")[1].trim() : card.r.split(",")[0].toUpperCase(); }
+
+// ── Answering ──
+// First attempt is what gets graded (spaced repetition, streak, mistakes, daily goal);
+// after a miss the learner can keep trying until they find the answer.
+function gradeCard(correct){
+  const card = deck[idx];
+  const ms = Date.now() - currentQuiz.shownAt;
+  const entry = recordSrs(card.c, correct, correct ? ms : undefined);
+  noteStudy(card.c, correct);
+  if (correct) {
+    clearMiss(card.c);
     revisionStreak++;
     playFX("correct");
-    const card = deck[idx];
-    if (!known.has(card.c)) {
-      setKnown(card.c, true);
-      saveKnown();
-      celebrateKnown();
-    }
     vibrate(15);
+    // A correct streak promotes the card on its own: no tap on "Mark Known" needed.
+    if (!known.has(card.c) && entry.s >= 1) {
+      setKnown(card.c, true);
+      celebrateKnown();
+      showToast(t("toast.auto", { c: card.c }), "");
+    }
     if (revisionStreak > 0 && revisionStreak % 5 === 0) {
       showToast(t("toast.streak",{n:revisionStreak}), "🔥");
       triggerConfetti();
     }
   } else {
+    recordMiss(card.c);
     revisionStreak = 0;
-    playFX("incorrect");
-    vibrate([30, 40, 30]);
   }
+  saveKnown();
+}
+function registerWrong(token){
+  const q = currentQuiz;
+  q.wrong.push(token);
+  q.fresh = { kind: "wrong", token };
+  if (q.firstTry) { q.firstTry = false; gradeCard(false); }
+  playFX("incorrect");
+  vibrate([30, 40, 30]);
+}
+function finishQuiz(token){
+  const q = currentQuiz;
+  q.answered = true; q.selectedIndex = token;
+  q.fresh = { kind: "right", token };
+  if (q.firstTry) { q.firstTry = false; gradeCard(true); }
+  else { playFX("correct"); vibrate(15); }
+  render();
+}
+function selectQuizOption(index) {
+  const q = currentQuiz;
+  if (!q || q.answered || q.type !== "choice" || q.wrong.includes(index) || !q.options[index]) return;
+  if (q.options[index].isCorrect) { finishQuiz(index); return; }
+  registerWrong(index);
+  render();
+}
+function submitTyped(text){
+  const q = currentQuiz;
+  if (!q || q.answered || q.type !== "typing" || !normAnswer(text)) return;
+  if (isTypedCorrect(deck[idx], text)) { q.typed = String(text).trim(); finishQuiz("typed"); return; }
+  q.typedMisses++;
+  q.refocus = true;
+  registerWrong("typed" + q.typedMisses);
+  render();
+}
+function giveUpTyped(){
+  const q = currentQuiz;
+  if (!q || q.answered || q.type !== "typing") return;
+  if (q.firstTry) { q.firstTry = false; gradeCard(false); }
+  q.answered = true; q.gaveUp = true; q.selectedIndex = "reveal";
   render();
 }
 
@@ -568,26 +814,65 @@ function renderQuizUI() {
     if (!currentQuiz) {
       currentQuiz = generateQuizOptions(deck[idx]);
     }
+    const q = currentQuiz;
+    backBadge.textContent = q.answered ? t(q.gaveUp ? "badge.answer" : (q.wrong.length ? "badge.rightRetry" : "badge.right"))
+      : q.wrong.length ? t("badge.again") : t(q.type === "typing" ? "badge.type" : "badge.select");
 
+    // Rebuild only when something visible changed. Re-rendering for unrelated reasons
+    // (e.g. a cloud sync update) must not restart animations or wipe a half-typed answer.
+    const sig = [q.id, q.type, q.answered, q.gaveUp, q.wrong.join(","), lang].join("|");
+    if (quizContainer.dataset.sig === sig && quizContainer.childElementCount) return;
+    quizContainer.dataset.sig = sig;
     quizContainer.innerHTML = "";
-    currentQuiz.options.forEach((opt, index) => {
-      const btn = document.createElement("button");
-      btn.className = "quiz-option-btn";
-      btn.type = "button";
-      btn.innerHTML = `<span class="quiz-kbd-badge">${index + 1}</span><span class="quiz-opt-text">${opt.text}</span>`;
-      
-      if (currentQuiz.answered) {
-        btn.disabled = true;
-        if (opt.isCorrect) { btn.classList.add("correct"); btn.insertAdjacentHTML("beforeend", ICON_OK); }
-        else if (index === currentQuiz.selectedIndex) { btn.classList.add("incorrect"); btn.insertAdjacentHTML("beforeend", ICON_NO); }
-      } else {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          selectQuizOption(index);
-        });
+    const fresh = q.fresh; q.fresh = null;
+    const card = deck[idx];
+
+    if (q.type === "choice") {
+      q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-option-btn";
+        btn.type = "button";
+        btn.innerHTML = `<span class="quiz-kbd-badge">${index + 1}</span><span class="quiz-opt-text">${opt.text}</span>`;
+        const isWrong = q.wrong.includes(index);
+        const isFresh = fresh && fresh.token === index;
+        if (q.answered && opt.isCorrect) {
+          btn.classList.add("correct"); if (isFresh) btn.classList.add("fx");
+          btn.insertAdjacentHTML("beforeend", ICON_OK);
+        } else if (isWrong) {
+          btn.classList.add("incorrect"); if (isFresh) btn.classList.add("fx");
+          btn.insertAdjacentHTML("beforeend", ICON_NO);
+        }
+        btn.disabled = q.answered || isWrong;
+        if (!btn.disabled) btn.addEventListener("click", (e) => { e.stopPropagation(); selectQuizOption(index); });
+        quizContainer.appendChild(btn);
+      });
+    } else {
+      const isKanji = card.r.includes("·");
+      const done = q.answered;
+      const form = document.createElement("form");
+      form.className = "type-form"; form.autocomplete = "off"; form.noValidate = true;
+      const wrongNow = !done && q.typedMisses > 0;
+      const hint = q.typedMisses >= 2 ? t("type.hint", { l: displayAnswer(card).charAt(0).toUpperCase() }) : "";
+      form.innerHTML = `
+        <div class="type-row${wrongNow ? " incorrect" : ""}${fresh && fresh.kind === "wrong" ? " fx" : ""}${done ? (q.gaveUp ? " incorrect" : " correct") : ""}">
+          <input class="type-input" id="type-input" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"
+            placeholder="${t(isKanji ? "type.ph.kanji" : "type.ph.kana")}" aria-label="${t(isKanji ? "type.ph.kanji" : "type.ph.kana")}"${done ? " disabled" : ""}>
+          ${done ? (q.gaveUp ? ICON_NO : ICON_OK) : `<button class="type-go" type="submit">${t("type.check")}</button>`}
+        </div>
+        <div class="type-msg${wrongNow || q.gaveUp ? " bad" : ""}${done && !q.gaveUp ? " good" : ""}" role="status" aria-live="polite">${
+          done ? (q.gaveUp ? t("type.answer", { a: displayAnswer(card) }) : "") : wrongNow ? (t("type.wrong") + (hint ? " " + hint : "")) : ""}</div>
+        ${done ? "" : `<button class="type-skip" type="button">${t("type.skip")}</button>`}`;
+      form.addEventListener("click", e => e.stopPropagation());
+      form.addEventListener("submit", e => { e.preventDefault(); submitTyped(form.querySelector(".type-input").value); });
+      const skip = form.querySelector(".type-skip");
+      if (skip) skip.addEventListener("click", giveUpTyped);
+      quizContainer.appendChild(form);
+      const input = form.querySelector(".type-input");
+      if (done && !q.gaveUp) input.value = q.typed || displayAnswer(card);
+      if (!done && (q.refocus || (window.matchMedia && window.matchMedia("(pointer: fine)").matches))) {
+        setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60);
       }
-      quizContainer.appendChild(btn);
-    });
+    }
   } else {
     // Learn mode
     quizContainer.style.display = "none";
@@ -600,7 +885,7 @@ function renderQuizUI() {
 modeLearnBtn.addEventListener("click", () => {
   if (appMode === "learn") return;
   appMode = "learn";
-  if(dueOnly){ dueOnly = false; deck = buildDeck(script, shuffled); idx = 0; flipped = false; }
+  if(dueOnly || mistakesOnly){ dueOnly = false; mistakesOnly = false; deck = buildDeck(script, shuffled); idx = 0; flipped = false; }
   document.body.classList.remove("mode-revision-active");
   modeLearnBtn.classList.add("active");
   modeRevisionBtn.classList.remove("active");
@@ -659,6 +944,49 @@ const gridStatsLabel     = document.getElementById("grid-stats-label");
 // ─── Helpers ─────────────────────────────────────────────────────
 let gridFilterMode = "all";
 
+function makeGridTile(card, index, showRomaji){
+  const isKnown = known.has(card.c);
+  const isCurrent = (index === idx);
+  const tile = document.createElement("div");
+  tile.className = `grid-tile ${isKnown ? "known" : ""} ${isCurrent ? "current-card" : ""}`;
+
+  // Sub-label hint: Number numeral, Kanji English concept hint with Emoji, or Kana romaji
+  let subLabel = "";
+  if (card.n) {
+    subLabel = card.n;
+  } else if (KJ.some(k => k.c === card.c)) {
+    const emoji = KANJI_EMOJIS[card.c] || "💡";
+    const parts = card.r.split("·");
+    const meaning = parts.length > 1 ? parts[1].trim() : parts[0].trim();
+    subLabel = `${emoji} ${meaning}`;
+  } else {
+    subLabel = card.r.split(',')[0];
+  }
+
+  tile.title = `${card.c}${showRomaji ? ` (${card.r.toUpperCase()})` : ''} - ${isKnown ? t("grid.tile.mastered") : t("grid.tile.todo")}${isCurrent ? ` (${t("grid.tile.current")})` : ""}`;
+  tile.innerHTML = `
+    ${isKnown ? '<span class="grid-tile-check">✓</span>' : ''}
+    <span class="grid-tile-char">${card.c}</span>
+    ${showRomaji ? `<span class="grid-tile-romaji">${subLabel}</span>` : ''}
+  `;
+  tile.addEventListener("click", () => {
+    idx = index;
+    flipped = false;
+    currentQuiz = null;
+    render();
+    gridPrompt.classList.remove("visible");
+    playFX("flip");
+  });
+  return tile;
+}
+
+// Column of a kana inside the classic chart: vowel order a-i-u-e-o (combos: ya-yu-yo); ん sits alone.
+function kanaColumn(card, cols){
+  if (card.g === "N (solo)") return 0;
+  const i = (cols === 5 ? "aiueo" : "auo").indexOf(card.r.slice(-1));
+  return i < 0 ? 0 : i;
+}
+
 function renderGrid(){
   const title = getDeckTitle();
   gridModalTitle.textContent = t("grid.title",{deck:title});
@@ -666,56 +994,56 @@ function renderGrid(){
   const kPct = Math.round((knownInDeck / deck.length) * 100);
   gridStatsLabel.textContent = t("grid.stats",{n:knownInDeck,total:deck.length,p:kPct});
 
-  // Classic Gojūon 5-column set layout (A, K, S, T, N, H, M, Y, R, W)
-  gridMatrix.style.gridTemplateColumns = "repeat(5, 1fr)";
-
   gridMatrix.innerHTML = "";
   const showRomaji = appMode === "learn";
-  let renderedTiles = 0;
-  deck.forEach((card, index) => {
-    const isKnown = known.has(card.c);
-    if (gridFilterMode === "known" && !isKnown) return;
-    if (gridFilterMode === "unmastered" && isKnown) return;
-    renderedTiles++;
+  const chart = (script === "hiragana" || script === "katakana") && gridFilterMode === "all";
+  gridMatrix.classList.toggle("chart", chart);
 
-    const isCurrent = (index === idx);
-    const tile = document.createElement("div");
-    tile.className = `grid-tile ${isKnown ? "known" : ""} ${isCurrent ? "current-card" : ""}`;
-    
-    // Determine sub-label hint: Number numeral, Kanji English concept hint with Emoji, or Kana romaji
-    let subLabel = "";
-    if (card.n) {
-      subLabel = card.n;
-    } else if (script === "kanji" || KJ.some(k => k.c === card.c)) {
-      const emoji = KANJI_EMOJIS[card.c] || "💡";
-      const parts = card.r.split("·");
-      const meaning = parts.length > 1 ? parts[1].trim() : parts[0].trim();
-      subLabel = `${emoji} ${meaning}`;
-    } else {
-      subLabel = card.r.split(',')[0];
-    }
-
-    tile.title = `${card.c}${showRomaji ? ` (${card.r.toUpperCase()})` : ''} - ${isKnown ? t("grid.tile.mastered") : t("grid.tile.todo")}${isCurrent ? ` (${t("grid.tile.current")})` : ""}`;
-    tile.innerHTML = `
-      ${isKnown ? '<span class="grid-tile-check">✓</span>' : ''}
-      <span class="grid-tile-char">${card.c}</span>
-      ${showRomaji ? `<span class="grid-tile-romaji">${subLabel}</span>` : ''}
-    `;
-    tile.addEventListener("click", () => {
-      idx = index;
-      flipped = false;
-      currentQuiz = null;
-      render();
-      gridPrompt.classList.remove("visible");
-      playFX("flip");
+  if (!chart) {
+    gridMatrix.style.gridTemplateColumns = "repeat(5, 1fr)";
+    let renderedTiles = 0;
+    deck.forEach((card, index) => {
+      const isKnown = known.has(card.c);
+      if (gridFilterMode === "known" && !isKnown) return;
+      if (gridFilterMode === "unmastered" && isKnown) return;
+      renderedTiles++;
+      gridMatrix.appendChild(makeGridTile(card, index, showRomaji));
     });
-    gridMatrix.appendChild(tile);
-  });
-
-  if (renderedTiles === 0) {
-    gridMatrix.style.gridTemplateColumns = "1fr";
-    gridMatrix.innerHTML = `<div style="text-align:center; padding: 24px 12px; color: #94a3b8; font-size: 0.85rem; font-weight: 500;">${t("grid.empty")}</div>`;
+    if (renderedTiles === 0) {
+      gridMatrix.style.gridTemplateColumns = "1fr";
+      gridMatrix.innerHTML = `<div style="text-align:center; padding: 24px 12px; color: #94a3b8; font-size: 0.85rem; font-weight: 500;">${t("grid.empty")}</div>`;
+    }
+    return;
   }
+
+  // Real gojūon chart: basic kana by consonant row, then voiced/semi-voiced, then combos.
+  gridMatrix.style.gridTemplateColumns = "1fr";
+  const pos = new Map(deck.map((c, i) => [c.c, i]));
+  const cards = scriptCards(script);
+  const sections = [
+    ["grid.basic",  cards.filter(c => !c.v && !c.y), 5],
+    ["grid.voiced", cards.filter(c => c.v), 5],
+    ["grid.combo",  cards.filter(c => c.y), 3]
+  ];
+  sections.forEach(([key, list, cols]) => {
+    const head = document.createElement("div");
+    head.className = "grid-sec-title"; head.textContent = t(key);
+    gridMatrix.appendChild(head);
+    const body = document.createElement("div");
+    body.className = "grid-sec-body";
+    body.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    const rows = [];
+    list.forEach(c => {
+      let r = rows.find(x => x.g === c.g);
+      if (!r) { r = { g: c.g, cells: Array(cols).fill(null) }; rows.push(r); }
+      r.cells[kanaColumn(c, cols)] = c;
+    });
+    rows.forEach(r => r.cells.forEach(c => {
+      if (c && pos.has(c.c)) body.appendChild(makeGridTile(c, pos.get(c.c), showRomaji));
+      else { const ghost = document.createElement("div"); ghost.className = "grid-tile ghost"; body.appendChild(ghost); }
+    }));
+    gridMatrix.appendChild(body);
+  });
 }
 function getDeckTitle(){
   if(script==="both") return t("deck.both.title");
@@ -733,7 +1061,8 @@ function shuffleArr(arr) {
 }
 function buildDeck(s,sh){
   let base=scriptCards(s);
-  if(dueOnly){ const due=base.filter(c=>isDue(c.c)); if(due.length) base=due; else dueOnly=false; }
+  if(mistakesOnly){ const m=base.filter(c=>isMissed(c.c)); if(m.length) base=m; else mistakesOnly=false; }
+  else if(dueOnly){ const due=base.filter(c=>isDue(c.c)); if(due.length) base=due; else dueOnly=false; }
   return sh?shuffleArr(base):base;
 }
 function scriptLabel(ch){
@@ -896,7 +1225,7 @@ const streakBadge = document.getElementById("streak-badge");
 const masteryBadge = document.getElementById("mastery-badge");
 const dueChip = document.getElementById("due-chip");
 dueChip.addEventListener("click", () => {
-  dueOnly = !dueOnly;
+  dueOnly = !dueOnly; if(dueOnly) mistakesOnly = false;
   deck = buildDeck(script, shuffled);
   idx = 0; flipped = false; currentQuiz = null; render();
   showToast(dueOnly ? t("toast.dueOn") : t("toast.dueOff"));
@@ -907,6 +1236,243 @@ const ICON_CLOCK = `<svg ${SVG_ATTR}><circle cx="12" cy="12" r="9"/><path d="M12
 const ICON_FLAME = `<svg ${SVG_ATTR}><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.4 1 2 2 2 0-3-1-5 1-8z"/></svg>`;
 const ICON_OK = `<svg class="quiz-state-icon" ${SVG_ATTR}><path d="m5 12 5 5 9-10"/></svg>`;
 const ICON_NO = `<svg class="quiz-state-icon" ${SVG_ATTR}><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+
+// ─── Daily goal, mistakes, progress & settings ───────────────────
+const progressBtn = document.getElementById("progress-btn");
+const goalRing = document.getElementById("goal-ring");
+const goalText = document.getElementById("goal-text");
+const missChip = document.getElementById("miss-chip");
+const statsPrompt = document.getElementById("stats-prompt");
+const statsBody = document.getElementById("stats-body");
+const goalPrompt = document.getElementById("goal-prompt");
+const goalDesc = document.getElementById("goal-desc");
+
+function rollDaily(){
+  if (daily.d !== todayStr()) { daily = freshDaily(); writeJSON(DAILY_KEY, daily); }
+}
+// A card counts towards today's goal the first time you flip it in Learn, answer it in Revision, or mark it.
+function noteStudy(ch, correct){
+  rollDaily();
+  let changed = false;
+  if (!daily.cards.includes(ch)) { daily.cards.push(ch); changed = true; }
+  if (correct !== undefined) { daily.a++; if (correct) daily.r++; changed = true; }
+  if (!changed) return;
+  writeJSON(DAILY_KEY, daily);
+  updateGoalUI();
+  if (!daily.hit && daily.cards.length >= settings.goal) {
+    daily.hit = true;
+    const today = todayStr();
+    if (!studyDays.includes(today)) studyDays.push(today);
+    studyDays = studyDays.slice(-400);
+    writeJSON(DAILY_KEY, daily); writeJSON(DAYS_KEY, studyDays);
+    showGoalDone();
+  }
+}
+function dailyAccuracy(){ return daily.a ? Math.round(daily.r / daily.a * 100) : null; }
+function updateGoalUI(){
+  rollDaily();
+  const n = daily.cards.length, g = settings.goal;
+  const p = Math.min(100, Math.round(n / g * 100));
+  if (goalRing) goalRing.style.setProperty("--p", p);
+  if (goalText) goalText.textContent = `${Math.min(n, g)}/${g}`;
+  if (progressBtn) progressBtn.classList.toggle("done", n >= g);
+}
+function showGoalDone(){
+  playFX("correct"); triggerConfetti(); vibrate([20, 30, 20]);
+  setTimeout(() => {
+    const acc = dailyAccuracy();
+    goalDesc.textContent = [t("done.desc", { n: daily.cards.length }), acc == null ? "" : t("stats.acc", { p: acc }), t("stats.days", { n: dayStreak() })].filter(Boolean).join(" · ");
+    goalPrompt.classList.add("visible");
+  }, 700);
+}
+
+function renderMissChip(){
+  if (!missChip) return;
+  const n = missCountFor(script);
+  if (appMode === "revision" && (n > 0 || mistakesOnly)) {
+    missChip.style.display = "inline-flex";
+    missChip.innerHTML = `${ICON_NO}<span>${mistakesOnly ? t("miss.only", { n: deck.length }) : t("miss.chip", { n })}</span>`;
+    missChip.classList.toggle("on", mistakesOnly);
+  } else {
+    missChip.style.display = "none";
+  }
+}
+if (missChip) missChip.addEventListener("click", () => {
+  mistakesOnly = !mistakesOnly; if (mistakesOnly) dueOnly = false;
+  deck = buildDeck(script, shuffled);
+  idx = 0; flipped = false; currentQuiz = null; render();
+  showToast(mistakesOnly ? t("toast.missOn") : t("toast.missOff"));
+});
+
+function startMistakeReview(){
+  statsPrompt.classList.remove("visible");
+  if (appMode !== "revision") modeRevisionBtn.click();
+  const target = missCountFor(script) > 0 ? script : (DECK_ROWS.find(r => r[0] !== "both" && missCountFor(r[0]) > 0) || [script])[0];
+  if (target !== script) { const b = document.querySelector(`.tab-btn[data-script="${target}"]`); if (b) b.click(); }
+  mistakesOnly = true; dueOnly = false;
+  deck = buildDeck(script, shuffled);
+  idx = 0; flipped = false; currentQuiz = null; render();
+  showToast(t("toast.missOn"));
+}
+
+function segRow(name, label, opts){
+  return `<div class="set-row"><div class="set-label">${label}</div><div class="seg" data-set="${name}" role="group" aria-label="${label}">` +
+    opts.map(([v, l]) => `<button type="button" class="seg-btn${String(settings[name]) === String(v) ? " active" : ""}" data-val="${v}" aria-pressed="${String(settings[name]) === String(v)}">${l}</button>`).join("") +
+    `</div></div>`;
+}
+function renderStats(){
+  rollDaily();
+  const n = daily.cards.length, g = settings.goal;
+  const p = Math.min(100, Math.round(n / g * 100));
+  const acc = dailyAccuracy();
+  const everything = [...H, ...K, ...N, ...KJ];
+  const top = Object.entries(miss).filter(([, e]) => e && e.n > 0)
+    .sort((a, b) => b[1].n - a[1].n || (b[1].t || 0) - (a[1].t || 0)).slice(0, 5);
+  const openN = Object.keys(miss).filter(isMissed).length;
+  const rows = top.map(([ch, e]) => {
+    const card = everything.find(c => c.c === ch);
+    return `<li><span class="cf-glyph">${ch}</span><span class="cf-read">${card ? displayAnswer(card) : ""}</span><span class="cf-n">${t("stats.miss", { n: e.n })}</span></li>`;
+  }).join("");
+  statsBody.innerHTML = `
+    <div class="stats-hero">
+      <div class="ring" style="--p:${p}"><span>${p}%</span></div>
+      <div class="stats-hero-text">
+        <div class="stats-big">${t("stats.cards", { n: Math.min(n, g), goal: g })}</div>
+        <div class="stats-sub">${acc == null ? t("stats.accNone") : t("stats.acc", { p: acc })}</div>
+        <div class="stats-sub stats-flame">${ICON_FLAME}<span>${t("stats.days", { n: dayStreak() })}</span></div>
+      </div>
+    </div>
+    <h3 class="stats-h">${t("stats.confused")}</h3>
+    ${rows ? `<ol class="confused">${rows}</ol>` : `<p class="stats-empty">${t("stats.none")}</p>`}
+    <button type="button" class="modal-btn modal-btn-danger stats-review" id="stats-review-btn"${openN ? "" : " disabled"}>${t("stats.review", { n: openN })}</button>
+    <h3 class="stats-h">${t("stats.settings")}</h3>
+    ${segRow("goal", t("set.goal"), [[10, "10"], [20, "20"], [50, "50"]])}
+    ${segRow("qtype", t("set.qtype"), [["choice", t("qt.choice")], ["typing", t("qt.typing")], ["mixed", t("qt.mixed")]])}
+    ${segRow("pace", t("set.pace"), [["intense", t("pace.intense")], ["standard", t("pace.standard")], ["relaxed", t("pace.relaxed")]])}`;
+}
+function openStats(){ renderStats(); statsPrompt.classList.add("visible"); }
+if (progressBtn) progressBtn.addEventListener("click", openStats);
+if (statsPrompt) {
+  statsPrompt.addEventListener("click", e => { if (e.target === statsPrompt) statsPrompt.classList.remove("visible"); });
+  document.getElementById("stats-close-btn").addEventListener("click", () => statsPrompt.classList.remove("visible"));
+  statsBody.addEventListener("click", e => {
+    if (e.target.closest("#stats-review-btn")) { startMistakeReview(); return; }
+    const b = e.target.closest(".seg-btn"); if (!b) return;
+    const name = b.parentElement.dataset.set, raw = b.dataset.val;
+    settings[name] = name === "goal" ? Number(raw) : raw;
+    saveSettings();
+    if (currentQuiz && !currentQuiz.answered && !currentQuiz.wrong.length) currentQuiz = null;
+    renderStats(); render();
+  });
+}
+const goalMoreBtn = document.getElementById("goal-more-btn"), goalStatsBtn = document.getElementById("goal-stats-btn");
+if (goalPrompt) {
+  goalPrompt.addEventListener("click", e => { if (e.target === goalPrompt) goalPrompt.classList.remove("visible"); });
+  goalMoreBtn.addEventListener("click", () => goalPrompt.classList.remove("visible"));
+  goalStatsBtn.addEventListener("click", () => { goalPrompt.classList.remove("visible"); openStats(); });
+}
+
+// ─── Writing practice (stroke order + trace pad) ─────────────────
+// Stroke paths come from KanjiVG (CC BY-SA 3.0), see strokes.json / scripts/build_strokes.py.
+const writePrompt = document.getElementById("write-prompt");
+const writeBtn = document.getElementById("write-btn");
+const writeSvg = document.getElementById("write-svg");
+const writeStage = document.getElementById("write-stage");
+const writeCanvas = document.getElementById("write-canvas");
+const writeHint = document.getElementById("write-hint");
+const writeTitle = document.getElementById("write-title");
+let strokeData = null, strokePromise = null, writeChar = "";
+function loadStrokes(){
+  if (strokeData) return Promise.resolve(strokeData);
+  if (!strokePromise) {
+    strokePromise = fetch("strokes.json").then(r => { if (!r.ok) throw new Error("strokes " + r.status); return r.json(); })
+      .then(d => (strokeData = d)).catch(e => { strokePromise = null; throw e; });
+  }
+  return strokePromise;
+}
+function strokeStart(d){
+  const m = /M\s*(-?[\d.]+)[ ,]\s*(-?[\d.]+)/i.exec(d);
+  return m ? [Number(m[1]), Number(m[2])] : [0, 0];
+}
+function buildWriteSvg(ch){
+  const chars = [...ch];
+  const missing = chars.some(c => !strokeData[c]);
+  writeStage.style.setProperty("--wn", chars.length);
+  writeSvg.setAttribute("viewBox", `0 0 ${chars.length * 109} 109`);
+  if (missing) { writeSvg.innerHTML = ""; writeHint.textContent = t("write.missing"); return; }
+  let ghost = "", anim = "", n = 0;
+  chars.forEach((c, ci) => {
+    const g = strokeData[c].map(d => `<path d="${d}"/>`).join("");
+    ghost += `<g class="w-ghost" transform="translate(${ci * 109},0)">${g}</g>`;
+    anim += `<g transform="translate(${ci * 109},0)">` + strokeData[c].map(d => {
+      const [x, y] = strokeStart(d); n++;
+      return `<path class="w-draw" pathLength="1" d="${d}" style="--i:${n - 1}"/><g class="w-num" style="--i:${n - 1}"><circle cx="${x}" cy="${y}" r="6.5"/><text x="${x}" y="${y + 3.4}" text-anchor="middle">${n}</text></g>`;
+    }).join("") + `</g>`;
+  });
+  writeSvg.dataset.anim = anim;
+  writeSvg.innerHTML = ghost + '<g id="w-live"></g>';
+  writeHint.textContent = t("write.hint");
+}
+function playStrokes(){
+  const live = writeSvg.querySelector("#w-live");
+  if (!live || !writeSvg.dataset.anim) return;
+  live.innerHTML = "";
+  void writeSvg.getBoundingClientRect(); // restart the CSS animations
+  live.innerHTML = writeSvg.dataset.anim;
+}
+function sizeWriteCanvas(){
+  const w = writeCanvas.offsetWidth, h = writeCanvas.offsetHeight;
+  if (!w || !h) return;
+  const dpr = window.devicePixelRatio || 1;
+  writeCanvas.width = Math.round(w * dpr); writeCanvas.height = Math.round(h * dpr);
+  const ctx = writeCanvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(6, w / 28);
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--indigo").trim() || "#2C3E7B";
+}
+function clearWrite(){
+  const ctx = writeCanvas.getContext("2d");
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, writeCanvas.width, writeCanvas.height); ctx.restore();
+}
+function openWrite(){
+  if (!writePrompt || !deck[idx]) return;
+  writeChar = deck[idx].c;
+  writeTitle.textContent = t("write.title", { c: writeChar });
+  writeHint.textContent = t("write.loading");
+  writeStage.classList.remove("no-guide");
+  writePrompt.classList.add("visible");
+  loadStrokes().then(() => {
+    if (!writePrompt.classList.contains("visible")) return;
+    buildWriteSvg(writeChar); sizeWriteCanvas(); clearWrite(); playStrokes();
+  }).catch(() => { writeHint.textContent = t("write.missing"); });
+}
+if (writePrompt) {
+  let drawing = false, last = null;
+  const pt = e => { const r = writeCanvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  writeCanvas.addEventListener("pointerdown", e => {
+    drawing = true; last = pt(e);
+    try { writeCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+    const ctx = writeCanvas.getContext("2d");
+    ctx.beginPath(); ctx.arc(last[0], last[1], ctx.lineWidth / 2, 0, 7); ctx.fillStyle = ctx.strokeStyle; ctx.fill();
+    e.preventDefault();
+  });
+  writeCanvas.addEventListener("pointermove", e => {
+    if (!drawing) return;
+    const p = pt(e), ctx = writeCanvas.getContext("2d");
+    ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+    last = p; e.preventDefault();
+  });
+  const stop = () => { drawing = false; };
+  writeCanvas.addEventListener("pointerup", stop);
+  writeCanvas.addEventListener("pointercancel", stop);
+  document.getElementById("write-anim-btn").addEventListener("click", () => { clearWrite(); playStrokes(); });
+  document.getElementById("write-guide-btn").addEventListener("click", () => writeStage.classList.toggle("no-guide"));
+  document.getElementById("write-clear-btn").addEventListener("click", clearWrite);
+  document.getElementById("write-close-btn").addEventListener("click", () => writePrompt.classList.remove("visible"));
+  writePrompt.addEventListener("click", e => { if (e.target === writePrompt) writePrompt.classList.remove("visible"); });
+  if (writeBtn) writeBtn.addEventListener("click", openWrite);
+  window.addEventListener("resize", () => { if (writePrompt.classList.contains("visible")) { sizeWriteCanvas(); } });
+}
 
 // ─── Desktop side panels (decks list + today summary); hidden by CSS on small screens ───
 const sideDecks = document.getElementById("side-decks");
@@ -936,13 +1502,19 @@ function renderSidePanels(){
       <button type="button" class="today-btn" id="side-review-btn"${dueTotal?"":" disabled"}>${t("side.review")}</button></div>
     <div class="today-card today-ring"><div class="ring" style="--p:${allPct}"><span>${allPct}%</span></div>
       <div><div class="today-label">${t("side.overall")}</div><div class="today-sub">${t("side.of",{n:allKnown,total:all.length})}</div></div></div>
-    <div class="today-card"><div class="today-num">${revisionStreak}</div><div class="today-label">${t("side.streak")}</div></div>`;
+    <div class="today-card"><div class="today-num">${Math.min(daily.cards.length, settings.goal)}<span class="today-of"> / ${settings.goal}</span></div><div class="today-label">${t("side.goal")}</div>
+      <button type="button" class="today-btn today-btn-quiet" id="side-progress-btn">${t("stats.title")}</button></div>
+    <div class="today-duo">
+      <div class="today-card"><div class="today-num">${dayStreak()}</div><div class="today-label">${t("side.days")}</div></div>
+      <div class="today-card"><div class="today-num">${revisionStreak}</div><div class="today-label">${t("side.streak")}</div></div>
+    </div>`;
 }
 if(sideDecks) sideDecks.addEventListener("click", e=>{
   const row = e.target.closest(".deck-row"); if(!row) return;
   const b = document.querySelector(`.tab-btn[data-script="${row.dataset.deck}"]`); if(b) b.click();
 });
 if(sideToday) sideToday.addEventListener("click", e=>{
+  if(e.target.closest("#side-progress-btn")){ openStats(); return; }
   if(!e.target.closest("#side-review-btn")) return;
   if(appMode!=="revision") modeRevisionBtn.click();
   const target = scriptCards(script).some(c=>isDue(c.c)) ? script : (DECK_ROWS.find(r=>r[0]!=="both" && scriptCards(r[0]).some(c=>isDue(c.c)))||[script])[0];
@@ -960,6 +1532,8 @@ function render(){
   frontBadge.style.cssText=`background:${col.accent}1f;color:${col.accent}`;
   frontBadge.textContent = card.n ? t("badge.numbers") : `${t("g."+card.g) === "g."+card.g ? card.g : t("g."+card.g)} · ${scriptLabel(card.c)}${kanjiEmoji}`;
   frontChar.textContent=card.c;
+  frontChar.classList.toggle("wide",[...card.c].length>1);
+  backChar.classList.toggle("wide",[...card.c].length>1);
   frontCheck.style.display=known.has(card.c)?"flex":"none";
   backCheck.style.display=(known.has(card.c)&&!card.n)?"flex":"none";
 
@@ -1038,6 +1612,9 @@ function render(){
   shuffleBtn.style.color=shuffled?col.accent:"";
 
   updateResetModalText();
+  if (flipped && appMode === "learn") noteStudy(card.c);
+  renderMissChip();
+  updateGoalUI();
   renderQuizUI();
   renderSidePanels();
 }
@@ -1098,7 +1675,11 @@ function speakerClick(btn){
 speakerBack.addEventListener("click", speakerClick(speakerBack));
 
 // ─── Touch swipe ─────────────────────────────────────────────────
-let tx=0,ty=0,tt=0,touchHandled=false;
+let tx=0,ty=0,tt=0,touchHandled=false,touchTimer=0;
+// The flag only has to outlive the synthetic click a touch generates (a few hundred ms);
+// clearing it afterwards stops a stale flag from swallowing the first real mouse click
+// on laptops that have both a touchscreen and a mouse.
+function markTouchHandled(){ touchHandled=true; clearTimeout(touchTimer); touchTimer=setTimeout(()=>{touchHandled=false;},700); }
 cardScene.addEventListener("touchstart",e=>{
   if(e.target.closest(".speaker-btn") || e.target.closest(".quiz-container")) return;
   tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now();
@@ -1107,10 +1688,10 @@ cardScene.addEventListener("touchend",e=>{
   if(e.target.closest(".speaker-btn") || e.target.closest(".quiz-container")) return;
   const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty, dt=Date.now()-tt;
   if(dt<300&&Math.abs(dx)<10&&Math.abs(dy)<10){
-    touchHandled=true; e.preventDefault();
+    markTouchHandled(); e.preventDefault();
     flipped=!flipped; playFX("flip"); render();
   } else if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<500){
-    touchHandled=true; e.preventDefault();
+    markTouchHandled(); e.preventDefault();
     goTo(dx<0?1:-1);
   }
 },{passive:false});
@@ -1139,6 +1720,7 @@ markBtn.addEventListener("click",()=>{
   const card = deck[idx];
   const nowKnown = !known.has(card.c);
   setKnown(card.c, nowKnown);
+  if(nowKnown) noteStudy(card.c);
   render();
   if(nowKnown) {
     celebrateKnown();
@@ -1177,7 +1759,9 @@ resetConfirmBtn.addEventListener("click",()=>{
     kmeta[c.c] = { k: 0, t: resetAt };
     srs[c.c] = { s: -1, d: Number.MAX_SAFE_INTEGER, t: resetAt };
   });
-  dueOnly=false;
+  dueOnly=false; mistakesOnly=false;
+  scriptCards(script).forEach(c => { delete miss[c.c]; });
+  writeJSON(MISS_KEY, miss);
   currentQuiz=null;revisionStreak=0;masteredDecks.delete(script);
   deck=buildDeck(script,shuffled);
   render();
@@ -1225,6 +1809,7 @@ document.addEventListener("keydown",e=>{
     kbdPrompt.classList.remove("visible");
     loginPrompt.classList.remove("visible");
     gridPrompt.classList.remove("visible");
+    [statsPrompt, goalPrompt, writePrompt].forEach(m => m && m.classList.remove("visible"));
     return;
   }
   const isModalOpen = document.querySelector(".login-prompt.visible") !== null;
@@ -1241,6 +1826,7 @@ document.addEventListener("keydown",e=>{
   if(e.key.toLowerCase()==="k" || e.key.toLowerCase()==="m"){
     markBtn.click();
   }
+  if(e.key.toLowerCase()==="w"){ openWrite(); }
   if(e.key.toLowerCase()==="g"){
     renderGrid();
     gridPrompt.classList.toggle("visible");
@@ -1253,7 +1839,8 @@ document.addEventListener("keydown",e=>{
   if(e.key==="?"){
     kbdPrompt.classList.toggle("visible");
   }
-  if(appMode==="revision" && flipped && currentQuiz && !currentQuiz.answered){
+  if(appMode==="revision" && currentQuiz && currentQuiz.answered && e.key==="Enter"){ goTo(1); return; }
+  if(appMode==="revision" && flipped && currentQuiz && !currentQuiz.answered && currentQuiz.type==="choice"){
     if(e.key==="1") selectQuizOption(0);
     if(e.key==="2") selectQuizOption(1);
     if(e.key==="3") selectQuizOption(2);
