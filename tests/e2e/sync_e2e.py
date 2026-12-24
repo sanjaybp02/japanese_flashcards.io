@@ -96,6 +96,15 @@ with sync_playwright() as p:
     A.click("#mode-learn-btn")
     for pg,e in ((A,ea),(B,eb),(C,ec)):
         check("no page errors", not e, e)
+    # Sign out on a shared device: progress is pushed to the cloud first, then removed from this device
+    A.on("dialog", lambda d: d.accept())
+    A.click("#mode-learn-btn"); A.click("#mark-btn"); A.wait_for_timeout(300); pump()
+    before = len(store["doc"].get("km", {}))
+    A.click(".account-btn"); A.click(".menu-signout-btn"); A.wait_for_timeout(600)
+    keys = A.evaluate("['kana-known-cards','kana-known-meta','kana-srs','kana-miss','kana-daily','kana-days'].filter(k=>localStorage.getItem(k)!==null)")
+    check("sign-out keeps progress in the cloud", len(store["doc"].get("km", {})) >= before and before >= 1, before)
+    check("sign-out clears local progress keys", keys == [], keys)
+    check("sign-out resets the on-screen count", "0 known" in known_count(A), known_count(A))
     # Firebase fails to load entirely
     ctx=b.new_context(viewport={"width":390,"height":800},service_workers="block")
     ctx.route("**/www.gstatic.com/firebasejs/**", lambda r: r.abort())

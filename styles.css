@@ -822,3 +822,6 @@ html[data-theme="dark"] { --wrong-line: #FF7B62; }
 }
 /* Chips in the progress row keep a 40px tap target without making the row taller than its text */
 .due-chip { min-height: 40px; margin: -10px 0; }
+
+.footer-link { color: var(--muted); font-weight: 700; text-decoration: underline; padding: 4px 6px; }
+.footer-link:hover { color: var(--ink); }

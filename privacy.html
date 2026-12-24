@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy · Japanese Flashcards</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <style>
+    body { margin: 0; background: #F7F2EA; color: #1C1B22; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 680px; margin: 0 auto; padding: 28px 20px 60px; }
+    h1 { font-size: 1.7rem; margin: 0 0 4px; } h2 { font-size: 1.1rem; margin: 28px 0 6px; }
+    p, li { color: #3b3946; } a { color: #CF3B25; } .meta { color: #5E5B6B; font-size: .9rem; }
+    @media (prefers-color-scheme: dark) { body { background: #101018; color: #F4EFE7; } p, li { color: #cfc9bf; } .meta { color: #9b97a8; } a { color: #FF7B62; } }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="./">← Back to the app</a></p>
+  <h1>Privacy</h1>
+  <p class="meta">Last updated: 24 December 2026</p>
+
+  <h2>What stays on your device</h2>
+  <p>Your known cards, review schedule, mistakes, daily goal, streaks, settings (theme, language, sound) are saved in your browser's local storage. If you never sign in, nothing else leaves your device apart from the services listed below.</p>
+
+  <h2>If you sign in with Google</h2>
+  <p>Sign-in is handled by Google through Firebase Authentication. The app shows your Google profile picture or initial and keeps your known cards and review schedule in a private Firestore document that only your account can read or write. Your email address is not stored by the app in that document. Daily goal, streaks and mistakes are not synced; they stay on the device.</p>
+  <p>Signing out from the account menu uploads your latest progress, then removes it from that device, so a shared device is left clean.</p>
+
+  <h2>Third-party services</h2>
+  <ul>
+    <li><strong>Google Firebase</strong> (sign-in, database, hosting) and <strong>GitHub Pages</strong> (alternate hosting) receive your IP address and technical request data when you load the app.</li>
+    <li><strong>Google Fonts</strong> serves the typefaces, which discloses your IP address to Google.</li>
+    <li><strong>Microsoft Clarity</strong> collects anonymised usage analytics (clicks, scrolling, screen recordings with text masked) to help improve the app. See the <a href="https://privacy.microsoft.com/privacystatement" rel="noopener">Microsoft privacy statement</a>.</li>
+    <li><strong>KanjiVG</strong> stroke-order data is bundled with the app (CC BY-SA 3.0) and is not fetched from a third party.</li>
+  </ul>
+
+  <h2>Advertising</h2>
+  <p>The app does not currently show ads. If ads are added, this page will be updated first and you will be asked for consent where the law requires it.</p>
+
+  <h2>Your choices</h2>
+  <p>You can clear all local data by clearing the site's storage in your browser, or by signing out. To have your cloud progress deleted, or to ask any question about your data, open an issue or contact the developer through <a href="https://github.com/sanjaybp02" rel="noopener">github.com/sanjaybp02</a>.</p>
+
+  <h2>Children</h2>
+  <p>The app is a general learning tool and is not directed at children under 13. It does not knowingly collect their personal data.</p>
+</main>
+</body>
+</html>

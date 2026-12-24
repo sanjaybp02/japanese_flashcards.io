@@ -249,6 +249,10 @@ const I18N = {
 
 // Strings added with the study tools (goal, mistakes, typing, writing, progress & settings).
 Object.assign(I18N.en, {
+  "acct.signoutConfirm":"Sign out? Your progress stays in your account and is removed from this device.",
+  "acct.signoutFail":"Couldn't save your progress to the cloud, so you're still signed in. Try again when online.",
+  "acct.signedOut":"Signed out. This device is clear.",
+  "footer.privacy":"Privacy",
   "badge.again":"Not quite. Try another", "badge.right":"Correct!", "badge.rightRetry":"Got it", "badge.answer":"Answer", "badge.type":"Type the answer",
   "type.ph.kana":"Type the romaji", "type.ph.kanji":"Type a reading or meaning", "type.check":"Check", "type.skip":"Show answer",
   "type.wrong":"Not quite. Try again.", "type.hint":"Hint: starts with “{l}”", "type.answer":"Answer: {a}",
@@ -272,6 +276,10 @@ Object.assign(I18N.en, {
   "g.RY":"Combo RY", "g.GY":"Combo GY", "g.J":"Combo J", "g.BY":"Combo BY", "g.PY":"Combo PY"
 });
 Object.assign(I18N.ja, {
+  "acct.signoutConfirm":"ログアウトしますか？進捗はアカウントに保存され、この端末からは削除されます。",
+  "acct.signoutFail":"進捗をクラウドに保存できなかったため、ログインしたままです。オンラインで再度お試しください。",
+  "acct.signedOut":"ログアウトしました。この端末の記録を消去しました。",
+  "footer.privacy":"プライバシー",
   "badge.again":"おしい！ほかの答えを選ぼう", "badge.right":"正解！", "badge.rightRetry":"正解です", "badge.answer":"答え", "badge.type":"答えを入力しよう",
   "type.ph.kana":"ローマ字で入力", "type.ph.kanji":"読みか意味を入力", "type.check":"確認", "type.skip":"答えを見る",
   "type.wrong":"違います。もう一度。", "type.hint":"ヒント：「{l}」から始まります", "type.answer":"答え：{a}",
@@ -1092,17 +1100,32 @@ function subscribeKnown(uid){
 }
 
 async function pushLocalChanges(){
-  if(!currentUser || !fb) return;
+  if(!currentUser || !fb) return false;
   const km = changedEntries(kmeta, lastRemote.km), s = changedEntries(srs, lastRemote.srs);
-  if(!Object.keys(km).length && !Object.keys(s).length) return;
+  if(!Object.keys(km).length && !Object.keys(s).length) return true;
   try {
     await fb.setDoc(userDocRef(currentUser.uid), { km, srs: s, cards: [...known], updatedAt: Date.now() }, { merge: true });
-  } catch(e){ console.warn("Save error",e); }
+    return true;
+  } catch(e){ console.warn("Save error",e); return false; }
 }
 
 function saveKnown(){
   saveLocalKnown(); saveLocalSrs();
   return pushLocalChanges();
+}
+
+// Signing out on a shared device must not leave the previous person's progress behind. Progress lives in
+// their account, so it is pushed first and only cleared from this device once the cloud has it.
+async function signOutAndClear(){
+  if(!confirm(t("acct.signoutConfirm"))) return;
+  const saved = await pushLocalChanges();
+  if(!saved){ showToast(t("acct.signoutFail"), "⚠️"); return; }
+  await fb.signOut(fb.auth);
+  [LOCAL_STORAGE_KEY, KMETA_KEY, SRS_KEY, MISS_KEY, DAILY_KEY, DAYS_KEY].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  kmeta = {}; known = new Set(); srs = {}; miss = {}; daily = freshDaily(); studyDays = []; lastRemote = { km: {}, srs: {} };
+  revisionStreak = 0; currentQuiz = null; flipped = false; masteredDecks.clear();
+  render();
+  showToast(t("acct.signedOut"), "");
 }
 
 // ─── Auth UI ─────────────────────────────────────────────────────
@@ -1140,7 +1163,7 @@ function renderAuthBar(){
     const signOutBtn = document.createElement("button");
     signOutBtn.className = "menu-signout-btn";
     signOutBtn.textContent = t("acct.signout");
-    signOutBtn.addEventListener("click", ()=>{ menu.classList.remove("open"); fb.signOut(fb.auth); });
+    signOutBtn.addEventListener("click", signOutAndClear);
     menu.appendChild(email);
     menu.appendChild(signOutBtn);
 
