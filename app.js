@@ -138,6 +138,97 @@ const COLORS_DARK = {
   kanji:    { bg:PAPER_DARK, light:PAPER_DARK, accent:"#4FD08E" }
 };
 
+// ─── Language (English / 日本語) ────────────────────────────────────
+// UI text only: the kana, romaji and kanji meanings on the cards are unchanged.
+const I18N = {
+  en: {
+    "brand":"Flash Cards", "doc.title":"Japanese Flashcards",
+    "mode.learn":"Learn", "mode.revision":"Revision",
+    "deck.hiragana":"Hiragana", "deck.katakana":"Katakana", "deck.both":"Both", "deck.numbers":"Numbers", "deck.kanji":"Kanji",
+    "deck.both.title":"Hiragana & Katakana",
+    "hint.tap":"Tap to reveal pronunciation", "hint.swipe":"← Swipe left / right to navigate →", "hint.kbd":"← → Navigate  ·  Space / ↑↓ Flip",
+    "mark":"Mark Known", "marked":"Known", "grid":"Grid", "shuffle":"Shuffle", "reset":"Reset",
+    "prev":"Previous card", "next":"Next card", "speak":"Play pronunciation",
+    "badge.pron":"Pronunciation", "badge.meaning":"Meaning & Reading", "badge.select":"Select Correct Answer", "badge.numbers":"Numbers",
+    "known.label":"{n} known · {p}%", "streak":"{n} streak", "due":"{n} due", "dueOnly":"Due only ({n})", "mastered":"Mastered",
+    "due.title":"Show only cards due for review",
+    "footer.made":"Made with", "footer.by":"by",
+    "login.title":"Save your progress", "login.desc":"Sign in to sync your \"Known\" cards across all your devices automatically.",
+    "login.google":"Continue with Google", "login.skip":"Skip for now (no sync)",
+    "reset.title":"Reset {deck} Progress?", "reset.desc":"This will clear all marked \"Known\" cards in the {deck} deck. This action cannot be undone.",
+    "cancel":"Cancel", "kbd.title":"Keyboard Shortcuts", "kbd.close":"Got it!",
+    "kbd.flip":"Flip card", "kbd.nav":"Previous / Next card", "kbd.quiz":"Select quiz option", "kbd.mark":"Mark / Unmark Known",
+    "kbd.grid":"Open Grid Progress Chart", "kbd.sound":"Play pronunciation", "kbd.help":"Toggle shortcut guide",
+    "grid.title":"{deck} Progress Chart", "grid.all":"All", "grid.known":"Mastered", "grid.todo":"To learn", "grid.close":"Close",
+    "grid.stats":"{n} / {total} mastered · {p}%", "grid.empty":"No characters match this filter.",
+    "grid.tile.mastered":"Mastered", "grid.tile.todo":"Not yet mastered", "grid.tile.current":"Current card",
+    "side.decks":"Decks", "side.today":"Today", "side.due":"cards due for review", "side.review":"Review due cards",
+    "side.overall":"mastered overall", "side.of":"{n} of {total} cards", "side.streak":"quiz streak",
+    "acct.menu":"Account menu", "acct.signin":"Sign in to sync", "acct.signout":"Sign out",
+    "acct.on":"Cloud Sync Active ({who})", "acct.off":"Offline / Signed Out (Tap to sign in and sync)",
+    "theme.toDark":"Switch to dark mode", "theme.toLight":"Switch to light mode",
+    "sound.mute":"Mute sound FX", "sound.unmute":"Enable sound FX", "kbd.btn":"Keyboard Shortcuts (?)",
+    "lang.switch":"日本語に切り替え", "lang.btn":"日",
+    "toast.soundOn":"Sound enabled", "toast.soundOff":"Sound muted", "toast.streak":"{n} Quiz Streak!",
+    "toast.mastered":"{deck} Mastered!", "toast.shuffled":"Deck shuffled", "toast.unshuffled":"Original order restored",
+    "toast.resetDone":"{deck} progress reset", "toast.syncDown":"Sync is unavailable right now",
+    "toast.dueOn":"Showing cards due for review", "toast.dueOff":"Showing the full deck",
+    "g.Vowels":"Vowels", "g.Nature":"Nature", "g.Ones":"Ones", "g.Directions":"Directions", "g.Daily Life":"Daily Life", "g.People":"People",
+    "g.Body":"Body", "g.Concepts":"Concepts", "g.Actions":"Actions", "g.Time":"Time", "g.Thousands":"Thousands", "g.Tens":"Tens", "g.Hundreds":"Hundreds"
+  },
+  ja: {
+    "brand":"かなカード", "doc.title":"日本語フラッシュカード",
+    "mode.learn":"学習", "mode.revision":"復習",
+    "deck.hiragana":"ひらがな", "deck.katakana":"カタカナ", "deck.both":"両方", "deck.numbers":"数字", "deck.kanji":"漢字",
+    "deck.both.title":"ひらがな・カタカナ",
+    "hint.tap":"タップして発音を表示", "hint.swipe":"← 左右にスワイプで移動 →", "hint.kbd":"← → 移動  ·  Space / ↑↓ めくる",
+    "mark":"覚えた", "marked":"習得済み", "grid":"一覧", "shuffle":"シャッフル", "reset":"リセット",
+    "prev":"前のカード", "next":"次のカード", "speak":"発音を再生",
+    "badge.pron":"発音", "badge.meaning":"意味と読み", "badge.select":"正しい答えを選ぼう", "badge.numbers":"数字",
+    "known.label":"習得 {n}個 · {p}%", "streak":"{n}連続", "due":"復習 {n}件", "dueOnly":"復習のみ ({n})", "mastered":"マスター",
+    "due.title":"復習が必要なカードだけを表示",
+    "footer.made":"心を込めて", "footer.by":"制作",
+    "login.title":"進捗を保存", "login.desc":"ログインすると「覚えた」カードがすべての端末で自動的に同期されます。",
+    "login.google":"Googleで続ける", "login.skip":"今はスキップ (同期なし)",
+    "reset.title":"{deck}の進捗をリセット?", "reset.desc":"{deck}デッキの「覚えた」カードがすべて消去されます。この操作は元に戻せません。",
+    "cancel":"キャンセル", "kbd.title":"キーボードショートカット", "kbd.close":"OK!",
+    "kbd.flip":"カードをめくる", "kbd.nav":"前 / 次のカード", "kbd.quiz":"クイズの選択肢を選ぶ", "kbd.mark":"覚えた / 解除",
+    "kbd.grid":"進捗一覧を開く", "kbd.sound":"発音を再生", "kbd.help":"ショートカット表示の切り替え",
+    "grid.title":"{deck} 進捗一覧", "grid.all":"すべて", "grid.known":"習得済み", "grid.todo":"未習得", "grid.close":"閉じる",
+    "grid.stats":"{n} / {total} 習得 · {p}%", "grid.empty":"この条件に合う文字はありません。",
+    "grid.tile.mastered":"習得済み", "grid.tile.todo":"未習得", "grid.tile.current":"現在のカード",
+    "side.decks":"デッキ", "side.today":"今日", "side.due":"件が復習待ち", "side.review":"復習をはじめる",
+    "side.overall":"全体の習得率", "side.of":"{total}枚中 {n}枚", "side.streak":"クイズ連続正解",
+    "acct.menu":"アカウントメニュー", "acct.signin":"ログインして同期", "acct.signout":"ログアウト",
+    "acct.on":"クラウド同期オン ({who})", "acct.off":"オフライン / 未ログイン (タップしてログイン)",
+    "theme.toDark":"ダークモードに切り替え", "theme.toLight":"ライトモードに切り替え",
+    "sound.mute":"効果音をミュート", "sound.unmute":"効果音をオン", "kbd.btn":"キーボードショートカット (?)",
+    "lang.switch":"Switch to English", "lang.btn":"EN",
+    "toast.soundOn":"効果音オン", "toast.soundOff":"効果音オフ", "toast.streak":"クイズ {n}連続正解!",
+    "toast.mastered":"{deck}をマスター!", "toast.shuffled":"シャッフルしました", "toast.unshuffled":"元の順番に戻しました",
+    "toast.resetDone":"{deck}の進捗をリセットしました", "toast.syncDown":"現在、同期を利用できません",
+    "toast.dueOn":"復習が必要なカードを表示中", "toast.dueOff":"全カードを表示中",
+    "g.Vowels":"母音", "g.Nature":"自然", "g.Ones":"一の位", "g.Directions":"方角", "g.Daily Life":"日常", "g.People":"人",
+    "g.Body":"体", "g.Concepts":"概念", "g.Actions":"動作", "g.Time":"時", "g.Thousands":"千", "g.Tens":"十の位", "g.Hundreds":"百"
+  }
+};
+let lang = "en";
+try { lang = localStorage.getItem("kana-lang") === "ja" ? "ja" : "en"; } catch(e){}
+function t(key, vars){
+  let str = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if(vars) for(const k in vars) str = str.split("{"+k+"}").join(vars[k]);
+  return str;
+}
+function applyStaticI18n(){
+  document.documentElement.setAttribute("lang", lang === "ja" ? "ja" : "en");
+  document.title = t("doc.title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  const lb = document.getElementById("lang-toggle-btn");
+  if(lb){ lb.textContent = t("lang.btn"); lb.setAttribute("aria-label", t("lang.switch")); lb.title = t("lang.switch"); }
+}
+
 // ─── Theme (light/dark) ────────────────────────────────────────────
 const themeToggleBtn = document.getElementById("theme-toggle-btn");
 let theme = document.documentElement.getAttribute("data-theme") || "light";
@@ -147,11 +238,17 @@ const ICON_SUN  = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" s
 
 function applyTheme(){
   document.documentElement.setAttribute("data-theme", theme);
-  themeToggleBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  themeToggleBtn.setAttribute("aria-label", theme === "dark" ? t("theme.toLight") : t("theme.toDark"));
+  themeToggleBtn.title = themeToggleBtn.getAttribute("aria-label");
   // The button previews the destination theme: moon while in light mode, sun while in dark mode.
   themeToggleBtn.innerHTML = theme === "dark" ? ICON_SUN : ICON_MOON;
 }
+function softSwap(cls){ // brief class so colours/text cross-fade instead of snapping
+  const el = document.documentElement; el.classList.add(cls);
+  setTimeout(()=>el.classList.remove(cls), 420);
+}
 themeToggleBtn.addEventListener("click", ()=>{
+  softSwap("theme-anim");
   theme = theme === "dark" ? "light" : "dark";
   try { localStorage.setItem("kana-theme", theme); } catch(e){}
   applyTheme();
@@ -169,14 +266,14 @@ const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="no
 
 function updateSoundUI(){
   soundToggleBtn.innerHTML = soundEnabled ? ICON_SOUND_ON : ICON_SOUND_OFF;
-  soundToggleBtn.title = soundEnabled ? "Mute sound FX" : "Enable sound FX";
+  soundToggleBtn.title = soundEnabled ? t("sound.mute") : t("sound.unmute");
   soundToggleBtn.setAttribute("aria-label", soundToggleBtn.title);
 }
 soundToggleBtn.addEventListener("click", ()=>{
   soundEnabled = !soundEnabled;
   try { localStorage.setItem("kana-sound", soundEnabled ? "on" : "off"); } catch(e){}
   updateSoundUI();
-  showToast(soundEnabled ? "Sound enabled" : "Sound muted", soundEnabled ? "🔊" : "🔇");
+  showToast(soundEnabled ? t("toast.soundOn") : t("toast.soundOff"), soundEnabled ? "🔊" : "🔇");
 });
 updateSoundUI();
 
@@ -447,7 +544,7 @@ function selectQuizOption(index) {
     }
     vibrate(15);
     if (revisionStreak > 0 && revisionStreak % 5 === 0) {
-      showToast(`${revisionStreak} Quiz Streak!`, "🔥");
+      showToast(t("toast.streak",{n:revisionStreak}), "🔥");
       triggerConfetti();
     }
   } else {
@@ -462,7 +559,7 @@ function renderQuizUI() {
   if (appMode === "revision") {
     learnBackContent.style.display = "none";
     quizContainer.style.display = "flex";
-    backBadge.textContent = "Select Correct Answer";
+    backBadge.textContent = t("badge.select");
     
     // Completely remove speaker button in Revision mode
     speakerBack.style.display = "none";
@@ -496,7 +593,7 @@ function renderQuizUI() {
     quizContainer.style.display = "none";
     learnBackContent.style.display = "flex";
     speakerBack.style.display = "flex";
-    backBadge.textContent = (script === "kanji" || KANJI_EMOJIS[deck[idx].c]) ? "Meaning & Reading" : "Pronunciation";
+    backBadge.textContent = (script === "kanji" || KANJI_EMOJIS[deck[idx].c]) ? t("badge.meaning") : t("badge.pron");
   }
 }
 
@@ -564,10 +661,10 @@ let gridFilterMode = "all";
 
 function renderGrid(){
   const title = getDeckTitle();
-  gridModalTitle.textContent = `${title} Progress Chart`;
+  gridModalTitle.textContent = t("grid.title",{deck:title});
   const knownInDeck = deck.filter(c => known.has(c.c)).length;
   const kPct = Math.round((knownInDeck / deck.length) * 100);
-  gridStatsLabel.textContent = `${knownInDeck} / ${deck.length} mastered · ${kPct}%`;
+  gridStatsLabel.textContent = t("grid.stats",{n:knownInDeck,total:deck.length,p:kPct});
 
   // Classic Gojūon 5-column set layout (A, K, S, T, N, H, M, Y, R, W)
   gridMatrix.style.gridTemplateColumns = "repeat(5, 1fr)";
@@ -598,7 +695,7 @@ function renderGrid(){
       subLabel = card.r.split(',')[0];
     }
 
-    tile.title = `${card.c}${showRomaji ? ` (${card.r.toUpperCase()})` : ''} - ${isKnown ? "Mastered" : "Unmastered"}${isCurrent ? " (Active Card)" : ""}`;
+    tile.title = `${card.c}${showRomaji ? ` (${card.r.toUpperCase()})` : ''} - ${isKnown ? t("grid.tile.mastered") : t("grid.tile.todo")}${isCurrent ? ` (${t("grid.tile.current")})` : ""}`;
     tile.innerHTML = `
       ${isKnown ? '<span class="grid-tile-check">✓</span>' : ''}
       <span class="grid-tile-char">${card.c}</span>
@@ -617,21 +714,17 @@ function renderGrid(){
 
   if (renderedTiles === 0) {
     gridMatrix.style.gridTemplateColumns = "1fr";
-    gridMatrix.innerHTML = `<div style="text-align:center; padding: 24px 12px; color: #94a3b8; font-size: 0.85rem; font-weight: 500;">No characters match the selected filter "${gridFilterMode}".</div>`;
+    gridMatrix.innerHTML = `<div style="text-align:center; padding: 24px 12px; color: #94a3b8; font-size: 0.85rem; font-weight: 500;">${t("grid.empty")}</div>`;
   }
 }
 function getDeckTitle(){
-  if(script==="hiragana") return "Hiragana";
-  if(script==="katakana") return "Katakana";
-  if(script==="both") return "Hiragana & Katakana";
-  if(script==="numbers") return "Numbers";
-  if(script==="kanji") return "Kanji";
-  return "Deck";
+  if(script==="both") return t("deck.both.title");
+  return t("deck."+script);
 }
 function updateResetModalText(){
   const title = getDeckTitle();
-  if(resetModalTitle) resetModalTitle.textContent = `Reset ${title} Progress?`;
-  if(resetModalDesc) resetModalDesc.textContent = `This will clear all marked "Known" cards in the ${title} deck. This action cannot be undone.`;
+  if(resetModalTitle) resetModalTitle.textContent = t("reset.title",{deck:title});
+  if(resetModalDesc) resetModalDesc.textContent = t("reset.desc",{deck:title});
 }
 function shuffleArr(arr) {
   const a=[...arr];
@@ -644,9 +737,8 @@ function buildDeck(s,sh){
   return sh?shuffleArr(base):base;
 }
 function scriptLabel(ch){
-  if(script==="kanji") return "Kanji";
-  if(script!=="both") return script.charAt(0).toUpperCase()+script.slice(1);
-  return H.some(x=>x.c===ch)?"Hiragana":"Katakana";
+  if(script!=="both") return t("deck."+script);
+  return H.some(x=>x.c===ch)?t("deck.hiragana"):t("deck.katakana");
 }
 
 // ─── Firestore sync ──────────────────────────────────────────────
@@ -699,7 +791,7 @@ function renderAuthBar(){
   btn.className = "account-btn"; btn.type = "button";
 
   if(currentUser){
-    btn.setAttribute("aria-label","Account menu");
+    btn.setAttribute("aria-label",t("acct.menu"));
     if(currentUser.photoURL){
       const img = document.createElement("img");
       img.src = currentUser.photoURL; img.alt = "";
@@ -718,7 +810,7 @@ function renderAuthBar(){
     email.textContent = currentUser.email || currentUser.displayName || "";
     const signOutBtn = document.createElement("button");
     signOutBtn.className = "menu-signout-btn";
-    signOutBtn.textContent = "Sign out";
+    signOutBtn.textContent = t("acct.signout");
     signOutBtn.addEventListener("click", ()=>{ menu.classList.remove("open"); fb.signOut(fb.auth); });
     menu.appendChild(email);
     menu.appendChild(signOutBtn);
@@ -731,17 +823,17 @@ function renderAuthBar(){
     // positioned to poke past the button's own edge.
     const dot = document.createElement("span");
     dot.className = "sync-dot";
-    dot.title = `Cloud Sync Active (${currentUser.email || "Signed in"})`;
+    dot.title = t("acct.on",{who:currentUser.email || "Signed in"});
 
     wrap.appendChild(btn);
     wrap.appendChild(dot);
     wrap.appendChild(menu);
   } else {
-    btn.setAttribute("aria-label","Sign in to sync");
+    btn.setAttribute("aria-label",t("acct.signin"));
     btn.innerHTML = ICON_PERSON;
     const dot = document.createElement("span");
     dot.className = "sync-dot offline";
-    dot.title = "Offline / Signed Out (Tap to sign in and sync)";
+    dot.title = t("acct.off");
     wrap.appendChild(btn);
     wrap.appendChild(dot);
     btn.addEventListener("click", ()=>{ loginPrompt.classList.add("visible"); });
@@ -784,7 +876,7 @@ async function startFirebase(){
 }
 
 googleLoginBtn.addEventListener("click", async ()=>{
-  if(!fb){ showToast("Sync is unavailable right now", "⚠️"); return; }
+  if(!fb){ showToast(t("toast.syncDown"), "⚠️"); return; }
   const provider = new fb.GoogleAuthProvider();
   try {
     await fb.signInWithPopup(fb.auth, provider);
@@ -807,7 +899,7 @@ dueChip.addEventListener("click", () => {
   dueOnly = !dueOnly;
   deck = buildDeck(script, shuffled);
   idx = 0; flipped = false; currentQuiz = null; render();
-  showToast(dueOnly ? "Showing cards due for review" : "Showing the full deck");
+  showToast(dueOnly ? t("toast.dueOn") : t("toast.dueOff"));
 });
 
 const SVG_ATTR = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
@@ -820,12 +912,13 @@ const ICON_NO = `<svg class="quiz-state-icon" ${SVG_ATTR}><path d="M6 6l12 12M18
 const sideDecks = document.getElementById("side-decks");
 const sideToday = document.getElementById("side-today");
 const DECK_ROWS = [
-  ["hiragana","ひ","Hiragana"],["katakana","カ","Katakana"],["both","両","Both"],["numbers","数","Numbers"],["kanji","漢","Kanji"]
+  ["hiragana","ひ"],["katakana","カ"],["both","両"],["numbers","数"],["kanji","漢"]
 ];
 function renderSidePanels(){
   if(!sideDecks || !sideToday) return;
   const pal = theme==="dark" ? COLORS_DARK : COLORS_LIGHT;
-  sideDecks.innerHTML = '<h3 class="panel-title">Decks</h3>' + DECK_ROWS.map(([k,g,name])=>{
+  sideDecks.innerHTML = `<h3 class="panel-title">${t("side.decks")}</h3>` + DECK_ROWS.map(([k,g])=>{
+    const name = t("deck."+k);
     const cards = scriptCards(k);
     const n = cards.filter(c=>known.has(c.c)).length;
     const pct = Math.round(n/cards.length*100);
@@ -838,12 +931,12 @@ function renderSidePanels(){
   const allKnown = all.filter(c=>known.has(c.c)).length;
   const allPct = Math.round(allKnown/all.length*100);
   const dueTotal = all.filter(c=>isDue(c.c)).length;
-  sideToday.innerHTML = `<h3 class="panel-title">Today</h3>
-    <div class="today-card"><div class="today-num">${dueTotal}</div><div class="today-label">cards due for review</div>
-      <button type="button" class="today-btn" id="side-review-btn"${dueTotal?"":" disabled"}>Review due cards</button></div>
+  sideToday.innerHTML = `<h3 class="panel-title">${t("side.today")}</h3>
+    <div class="today-card"><div class="today-num">${dueTotal}</div><div class="today-label">${t("side.due")}</div>
+      <button type="button" class="today-btn" id="side-review-btn"${dueTotal?"":" disabled"}>${t("side.review")}</button></div>
     <div class="today-card today-ring"><div class="ring" style="--p:${allPct}"><span>${allPct}%</span></div>
-      <div><div class="today-label">mastered overall</div><div class="today-sub">${allKnown} of ${all.length} cards</div></div></div>
-    <div class="today-card"><div class="today-num">${revisionStreak}</div><div class="today-label">quiz streak</div></div>`;
+      <div><div class="today-label">${t("side.overall")}</div><div class="today-sub">${t("side.of",{n:allKnown,total:all.length})}</div></div></div>
+    <div class="today-card"><div class="today-num">${revisionStreak}</div><div class="today-label">${t("side.streak")}</div></div>`;
 }
 if(sideDecks) sideDecks.addEventListener("click", e=>{
   const row = e.target.closest(".deck-row"); if(!row) return;
@@ -865,7 +958,7 @@ function render(){
 
   const kanjiEmoji = KANJI_EMOJIS[card.c] ? ` ${KANJI_EMOJIS[card.c]}` : '';
   frontBadge.style.cssText=`background:${col.accent}1f;color:${col.accent}`;
-  frontBadge.textContent = card.n ? "Numbers" : `${card.g} · ${scriptLabel(card.c)}${kanjiEmoji}`;
+  frontBadge.textContent = card.n ? t("badge.numbers") : `${t("g."+card.g) === "g."+card.g ? card.g : t("g."+card.g)} · ${scriptLabel(card.c)}${kanjiEmoji}`;
   frontChar.textContent=card.c;
   frontCheck.style.display=known.has(card.c)?"flex":"none";
   backCheck.style.display=(known.has(card.c)&&!card.n)?"flex":"none";
@@ -892,7 +985,7 @@ function render(){
   prevBtn.disabled=idx===0; nextBtn.disabled=idx===deck.length-1;
 
   markBtn.classList.toggle("known",known.has(card.c));
-  markBtn.textContent=known.has(card.c)?"Known":"Mark Known";
+  markBtn.textContent=known.has(card.c)?t("marked"):t("mark");
 
   // Known count/percentage are scoped to characters actually in the
   // current deck, so switching tabs doesn't inflate the count with
@@ -901,7 +994,7 @@ function render(){
   const pct=Math.round(((idx+1)/deck.length)*100);
   const kPct=Math.round((knownInDeck/deck.length)*100);
   posLbl.textContent=`${idx+1} / ${deck.length}`;
-  knownLbl.textContent=`${knownInDeck} known · ${kPct}%`;
+  knownLbl.textContent=t("known.label",{n:knownInDeck,p:kPct});
   posBar.style.width=pct+"%"; knownBar.style.width=kPct+"%";
 
   // Mastery badge & celebration trigger
@@ -912,7 +1005,7 @@ function render(){
       masteredDecks.add(script);
       triggerConfetti();
       playFX("correct");
-      showToast(`${getDeckTitle()} Mastered! 🏆`, "🎉");
+      showToast(t("toast.mastered",{deck:getDeckTitle()}), "🎉");
     }
   } else {
     masteredDecks.delete(script);
@@ -922,7 +1015,7 @@ function render(){
   const dueN = dueCountFor(script);
   if (appMode === "revision" && (dueN > 0 || dueOnly)) {
     dueChip.style.display = "inline-flex";
-    dueChip.innerHTML = `${ICON_CLOCK}<span>${dueOnly ? `Due only (${deck.length})` : `${dueN} due`}</span>`;
+    dueChip.innerHTML = `${ICON_CLOCK}<span>${dueOnly ? t("dueOnly",{n:deck.length}) : t("due",{n:dueN})}</span>`;
     dueChip.classList.toggle("on", dueOnly);
   } else {
     dueChip.style.display = "none";
@@ -931,7 +1024,7 @@ function render(){
   // Streak badge display
   if (appMode === "revision" && revisionStreak > 0) {
     streakBadge.style.display = "inline-flex";
-    streakBadge.innerHTML = `${ICON_FLAME}<span>${revisionStreak} streak</span>`;
+    streakBadge.innerHTML = `${ICON_FLAME}<span>${t("streak",{n:revisionStreak})}</span>`;
   } else {
     streakBadge.style.display = "none";
   }
@@ -972,8 +1065,13 @@ function goTo(dir){
   animating=true;
   cardInner.classList.add("animating");
   setTimeout(()=>{
+    cardInner.classList.add("instant"); // no spin-back while the new card slides in
     flipped=false; idx=next; currentQuiz=null; render();
     cardInner.classList.remove("animating");
+    setTimeout(()=>cardInner.classList.remove("instant"), 120);
+    const cls = dir > 0 ? "slide-next" : "slide-prev";
+    cardScene.classList.remove("slide-next","slide-prev"); void cardScene.offsetWidth; cardScene.classList.add(cls);
+    setTimeout(()=>cardScene.classList.remove(cls), 420);
     setTimeout(()=>{animating=false;},50);
   },180);
 }
@@ -1029,11 +1127,12 @@ prevBtn.addEventListener("click",()=>goTo(-1));
 nextBtn.addEventListener("click",()=>goTo(1));
 
 function celebrateKnown(){
-  markBtn.classList.remove("pop"); frontCheck.classList.remove("pop");
+  markBtn.classList.remove("pop"); frontCheck.classList.remove("pop"); backCheck.classList.remove("pop");
   // force reflow so the animation can re-trigger on rapid toggles
   void markBtn.offsetWidth;
-  markBtn.classList.add("pop"); frontCheck.classList.add("pop");
-  setTimeout(()=>{ markBtn.classList.remove("pop"); frontCheck.classList.remove("pop"); },350);
+  markBtn.classList.add("pop"); frontCheck.classList.add("pop"); backCheck.classList.add("pop");
+  if(known.has(deck[idx].c)){ cardScene.classList.remove("hop"); void cardScene.offsetWidth; cardScene.classList.add("hop"); setTimeout(()=>cardScene.classList.remove("hop"), 480); }
+  setTimeout(()=>{ markBtn.classList.remove("pop"); frontCheck.classList.remove("pop"); backCheck.classList.remove("pop"); },600);
 }
 
 markBtn.addEventListener("click",()=>{
@@ -1056,7 +1155,7 @@ markBtn.addEventListener("click",()=>{
 shuffleBtn.addEventListener("click",()=>{
   shuffled=!shuffled; deck=buildDeck(script,shuffled);
   idx=0;flipped=false;currentQuiz=null;render();
-  showToast(shuffled ? "Deck shuffled 🔀" : "Original order restored");
+  showToast(shuffled ? t("toast.shuffled") : t("toast.unshuffled"), shuffled ? "🔀" : "");
 });
 
 resetBtn.addEventListener("click",()=>{
@@ -1082,7 +1181,7 @@ resetConfirmBtn.addEventListener("click",()=>{
   currentQuiz=null;revisionStreak=0;masteredDecks.delete(script);
   deck=buildDeck(script,shuffled);
   render();
-  showToast(`${getDeckTitle()} progress reset`, "↺");
+  showToast(t("toast.resetDone",{deck:getDeckTitle()}), "↺");
   saveKnown();
 });
 
@@ -1161,7 +1260,22 @@ document.addEventListener("keydown",e=>{
   }
 });
 
+// ─── Language toggle ─────────────────────────────────────────────
+function applyLanguage(){
+  applyStaticI18n(); applyTheme(); updateSoundUI(); renderAuthBar();
+  render();
+  if(gridPrompt.classList.contains("visible")) renderGrid();
+}
+const langToggleBtn = document.getElementById("lang-toggle-btn");
+if(langToggleBtn) langToggleBtn.addEventListener("click", ()=>{
+  softSwap("lang-anim");
+  lang = lang === "ja" ? "en" : "ja";
+  try { localStorage.setItem("kana-lang", lang); } catch(e){}
+  applyLanguage();
+});
+
 // ─── Init ────────────────────────────────────────────────────────
+applyStaticI18n();
 render();
 startFirebase();
 

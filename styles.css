@@ -417,3 +417,89 @@ html[data-theme="dark"] .toast-pill { background: #F4EFE7; color: #1C1B22; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ───────────────────────── Motion & language touches ───────────────────────── */
+.lang-btn { font: 800 .95rem var(--font-jp); letter-spacing: 0; color: var(--ink); }
+:lang(ja) body { font-family: var(--font-jp), var(--font-ui); }
+:lang(ja) .mode-micro-label, :lang(ja) .tab-btn, :lang(ja) .sec-btn, :lang(ja) .mark-btn, :lang(ja) .card-badge { letter-spacing: .02em; }
+:lang(ja) .card-badge { text-transform: none; }
+
+/* Staggered entrance on first load */
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes popIn  { from { opacity: 0; transform: scale(.94) translateY(10px); } to { opacity: 1; transform: none; } }
+.topbar        { animation: riseIn .5s cubic-bezier(.2,.8,.2,1) both; }
+.tabs          { animation: riseIn .5s .07s cubic-bezier(.2,.8,.2,1) both; }
+.progress-wrap { animation: riseIn .5s .14s cubic-bezier(.2,.8,.2,1) both; }
+.card-scene    { animation: popIn .6s .2s cubic-bezier(.2,.8,.2,1) both; }
+.controls      { animation: riseIn .5s .3s cubic-bezier(.2,.8,.2,1) both; }
+.secondary     { animation: riseIn .5s .36s cubic-bezier(.2,.8,.2,1) both; }
+.footer        { animation: riseIn .5s .42s cubic-bezier(.2,.8,.2,1) both; }
+.panel-decks   { animation: riseIn .5s .12s cubic-bezier(.2,.8,.2,1) both; }
+.panel-today   { animation: riseIn .5s .2s cubic-bezier(.2,.8,.2,1) both; }
+
+/* Card change: slides in from the direction of travel; the fade-out is the existing .animating state */
+@keyframes slideNext { from { opacity: 0; transform: translateX(46px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes slidePrev { from { opacity: 0; transform: translateX(-46px) scale(.97); } to { opacity: 1; transform: none; } }
+.card-scene.slide-next { animation: slideNext .38s cubic-bezier(.2,.8,.2,1) both; }
+.card-scene.slide-prev { animation: slidePrev .38s cubic-bezier(.2,.8,.2,1) both; }
+
+/* Enso ring breathes; it nudges whenever the card flips */
+@keyframes ensoBreath { 0%,100% { transform: translate(-50%,-48%) scale(1); } 50% { transform: translate(-50%,-48%) scale(1.035); } }
+.card-face::before { animation: ensoBreath 6s ease-in-out infinite; }
+
+/* Marking known: card hop, ring flash, check draws itself */
+@keyframes cardHop { 0% { transform: none; } 35% { transform: translateY(-8px) scale(1.015); } 100% { transform: none; } }
+@keyframes checkDraw { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+@keyframes markGlow { 0% { box-shadow: 0 0 0 0 rgba(35,118,79,.55); } 100% { box-shadow: 0 0 0 18px rgba(35,118,79,0); } }
+.card-scene.hop { animation: cardHop .45s cubic-bezier(.3,.7,.3,1); }
+.known-check svg polyline { stroke-dasharray: 26; }
+.known-check.pop svg polyline { animation: checkDraw .4s .05s ease-out both; }
+.mark-btn.pop { animation: knownPop .35s ease, markGlow .6s ease-out; }
+
+/* Sliding thumb behind the Learn | Revision switch */
+.mode-toggle-compact { position: relative; }
+.mode-toggle-compact::before {
+  content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px); border-radius: 999px; z-index: 0;
+  background: var(--seg-active); box-shadow: var(--shadow-soft); transition: transform .35s cubic-bezier(.3,.8,.3,1);
+}
+.mode-toggle-compact:has(#mode-revision-btn.active)::before { transform: translateX(calc(100% + 4px)); }
+html[data-theme="dark"] .mode-toggle-compact::before { box-shadow: inset 0 0 0 1px #3F3F5C; }
+.mode-btn { position: relative; z-index: 1; }
+.mode-btn.active { background: transparent; box-shadow: none; }
+html[data-theme="dark"] .mode-btn.active { box-shadow: none; }
+.mode-btn.active svg { animation: popIn .35s ease; }
+
+/* Quiz options cascade in; answering plays the existing pop / shake */
+.quiz-option-btn:not(:disabled) { animation: riseIn .35s cubic-bezier(.2,.8,.2,1) both; }
+.quiz-option-btn:nth-child(2):not(:disabled) { animation-delay: .06s; }
+.quiz-option-btn:nth-child(3):not(:disabled) { animation-delay: .12s; }
+.quiz-state-icon { animation: popIn .3s .1s ease both; }
+
+/* Modals: scrim fades, panel springs up */
+.login-box { transform: translateY(18px) scale(.96); transition: transform .38s cubic-bezier(.2,.9,.3,1.15); }
+.login-prompt.visible .login-box { transform: none; }
+.login-prompt:not(.visible) .login-box { transition-duration: .2s; }
+.grid-tile { animation: popIn .3s ease both; }
+.grid-tile:nth-child(5n+2) { animation-delay: .02s } .grid-tile:nth-child(5n+3) { animation-delay: .04s }
+.grid-tile:nth-child(5n+4) { animation-delay: .06s } .grid-tile:nth-child(5n+5) { animation-delay: .08s }
+
+/* Small tactile lifts */
+.sec-btn, .deck-row, .today-card, .icon-btn, .tab-btn { transition: transform .15s ease, background .2s, border-color .2s, color .2s, box-shadow .2s; }
+.sec-btn:hover, .icon-btn:hover, .tab-btn:hover:not(.active) { transform: translateY(-1px); }
+.deck-row:hover { transform: translateX(3px); }
+.nav-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--ink); }
+.mark-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.bar-fill, .bar-known-fill, .deck-bar span { transition: width .6s cubic-bezier(.3,.8,.3,1); }
+.ring { transition: background .6s; }
+.toast-pill { animation-duration: .45s; }
+
+/* Theme and language switches cross-fade instead of snapping */
+html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .4s ease, color .4s ease, border-color .4s ease, box-shadow .4s ease, fill .4s ease !important; }
+@keyframes langSwap { 0% { opacity: .35; transform: translateY(4px); } 100% { opacity: 1; transform: none; } }
+html.lang-anim .app { animation: langSwap .35s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-face::before, .card-scene, .topbar, .tabs, .progress-wrap, .controls, .secondary, .footer, .panel { animation: none !important; }
+}
+
+.card-inner.instant { transition: opacity .18s ease; }

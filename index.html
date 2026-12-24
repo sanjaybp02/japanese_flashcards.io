@@ -46,24 +46,25 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">あ</span>
-        <span class="brand-name">Flash Cards</span>
+        <span class="brand-name" data-i18n="brand">Flash Cards</span>
       </div>
 
       <div class="mode-toggle-compact" role="group" aria-label="Study mode">
         <button class="mode-btn active" id="mode-learn-btn" type="button" title="Learn Mode">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span class="mode-micro-label">Learn</span>
+          <span class="mode-micro-label" data-i18n="mode.learn">Learn</span>
         </button>
         <button class="mode-btn" id="mode-revision-btn" type="button" title="Revision Mode">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-          <span class="mode-micro-label">Revision</span>
+          <span class="mode-micro-label" data-i18n="mode.revision">Revision</span>
         </button>
       </div>
 
       <div class="top-actions">
+        <button class="icon-btn lang-btn" id="lang-toggle-btn" type="button" aria-label="日本語に切り替え" title="日本語に切り替え">日</button>
         <button class="icon-btn theme-toggle-btn" id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
         <button class="icon-btn top-action-btn" id="sound-toggle-btn" type="button" aria-label="Toggle sound FX" title="Toggle sound FX"></button>
-        <button class="icon-btn top-action-btn" id="kbd-help-btn" type="button" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (?)">
+        <button class="icon-btn top-action-btn" id="kbd-help-btn" type="button" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (?)" data-i18n-aria="kbd.title" data-i18n-title="kbd.btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M18 12h.01M8 16h8"/></svg>
         </button>
         <div class="auth-bar" id="auth-bar">
@@ -79,11 +80,11 @@
 
     <main class="stage">
       <div class="tabs">
-        <button class="tab-btn active" data-script="hiragana"><span class="tab-glyph">ひ</span><span class="tab-label"> Hiragana</span></button>
-        <button class="tab-btn"        data-script="katakana"><span class="tab-glyph">カ</span><span class="tab-label"> Katakana</span></button>
-        <button class="tab-btn"        data-script="both"><span class="tab-glyph">両</span><span class="tab-label"> Both</span></button>
-        <button class="tab-btn"        data-script="numbers"><span class="tab-glyph">数</span><span class="tab-label"> Numbers</span></button>
-        <button class="tab-btn"        data-script="kanji"><span class="tab-glyph">漢</span><span class="tab-label"> Kanji</span></button>
+        <button class="tab-btn active" data-script="hiragana"><span class="tab-glyph">ひ</span><span class="tab-label" data-i18n="deck.hiragana">Hiragana</span></button>
+        <button class="tab-btn"        data-script="katakana"><span class="tab-glyph">カ</span><span class="tab-label" data-i18n="deck.katakana">Katakana</span></button>
+        <button class="tab-btn"        data-script="both"><span class="tab-glyph">両</span><span class="tab-label" data-i18n="deck.both">Both</span></button>
+        <button class="tab-btn"        data-script="numbers"><span class="tab-glyph">数</span><span class="tab-label" data-i18n="deck.numbers">Numbers</span></button>
+        <button class="tab-btn"        data-script="kanji"><span class="tab-glyph">漢</span><span class="tab-label" data-i18n="deck.kanji">Kanji</span></button>
       </div>
 
       <div class="progress-wrap">
@@ -91,11 +92,11 @@
           <div class="progress-badges">
             <span id="pos-label">1 / 46</span>
             <span class="streak-badge" id="streak-badge" style="display:none"></span>
-            <button class="due-chip" id="due-chip" type="button" style="display:none" title="Show only cards due for review"></button>
+            <button class="due-chip" id="due-chip" type="button" style="display:none" title="Show only cards due for review" data-i18n-title="due.title"></button>
           </div>
           <div class="progress-badges">
             <span class="mastery-badge" id="mastery-badge" style="display:none">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>Mastered
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg><span data-i18n="mastered">Mastered</span>
             </span>
             <span id="known-label">0 known · 0%</span>
           </div>
@@ -109,13 +110,13 @@
           <div class="card-face card-front">
             <div class="card-badge" id="front-badge"></div>
             <div class="card-char" id="front-char"></div>
-            <div class="sub-content"><div class="card-hint">Tap to reveal pronunciation</div></div>
+            <div class="sub-content"><div class="card-hint" data-i18n="hint.tap">Tap to reveal pronunciation</div></div>
             <div class="known-check" id="front-check" style="display:none">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
           </div>
           <div class="card-face card-back">
-            <button class="speaker-btn" id="speaker-back" type="button" aria-label="Play pronunciation">
+            <button class="speaker-btn" id="speaker-back" type="button" aria-label="Play pronunciation" data-i18n-aria="speak">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
             </button>
             <div class="num-badge" id="back-num" style="display:none"></div>
@@ -136,14 +137,14 @@
         </div>
       </div>
 
-      <div class="swipe-hint">← Swipe left / right to navigate →</div>
+      <div class="swipe-hint" data-i18n="hint.swipe">← Swipe left / right to navigate →</div>
 
       <div class="controls">
-        <button class="nav-btn" id="prev-btn" disabled aria-label="Previous card">
+        <button class="nav-btn" id="prev-btn" disabled aria-label="Previous card" data-i18n-aria="prev">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <button class="mark-btn" id="mark-btn">Mark Known</button>
-        <button class="nav-btn" id="next-btn" aria-label="Next card">
+        <button class="nav-btn" id="next-btn" aria-label="Next card" data-i18n-aria="next">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
@@ -151,28 +152,28 @@
       <div class="secondary">
         <button class="sec-btn" id="grid-btn">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-          Grid
+          <span data-i18n="grid">Grid</span>
         </button>
         <button class="sec-btn" id="shuffle-btn">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
-          Shuffle
+          <span data-i18n="shuffle">Shuffle</span>
         </button>
         <button class="sec-btn" id="reset-btn">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-          Reset
+          <span data-i18n="reset">Reset</span>
         </button>
       </div>
 
-      <div class="kbd-hint">← → Navigate &nbsp;·&nbsp; Space / ↑↓ Flip</div>
+      <div class="kbd-hint" data-i18n="hint.kbd">← → Navigate  ·  Space / ↑↓ Flip</div>
     </main>
 
     <!-- Desktop only: today summary -->
     <aside class="panel panel-today" id="side-today" aria-label="Today"></aside>
 
     <footer class="footer">
-      Made with
+      <span data-i18n="footer.made">Made with</span>
       <svg class="footer-heart" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-label="love" role="img"><path d="M12 21s-7.5-4.8-9.8-9.6C.7 8.1 2.6 4.5 6.1 4.5c2.1 0 3.7 1.2 5.9 3.5 2.2-2.3 3.8-3.5 5.9-3.5 3.5 0 5.4 3.6 3.9 6.9C19.5 16.2 12 21 12 21z"/></svg>
-      by
+      <span data-i18n="footer.by">by</span>
       <span class="footer-name">sanjay_bp</span>
       <a class="footer-social" href="https://github.com/sanjaybp02" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.91-.39 2.9-.39.98 0 1.98.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.28 5.7.42.36.78 1.08.78 2.18 0 1.57-.01 2.84-.01 3.23 0 .3.2.66.79.55C20.71 21.39 24 17.08 24 12c0-6.27-5.23-11.5-12-11.5z"/></svg>
@@ -189,8 +190,8 @@
       <div class="lp-icon">
         <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
       </div>
-      <h2>Save your progress</h2>
-      <p>Sign in to sync your "Known" cards across all your devices automatically.</p>
+      <h2 data-i18n="login.title">Save your progress</h2>
+      <p data-i18n="login.desc">Sign in to sync your "Known" cards across all your devices automatically.</p>
       <button class="google-btn" id="google-login-btn">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -198,9 +199,9 @@
           <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
           <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
         </svg>
-        Continue with Google
+        <span data-i18n="login.google">Continue with Google</span>
       </button>
-      <button class="lp-skip" id="lp-skip-btn">Skip for now (no sync)</button>
+      <button class="lp-skip" id="lp-skip-btn" data-i18n="login.skip">Skip for now (no sync)</button>
     </div>
   </div>
 
@@ -213,8 +214,8 @@
       <h2 id="reset-modal-title">Reset progress?</h2>
       <p id="reset-modal-desc">This clears every "Known" card in this deck. This can't be undone.</p>
       <div class="modal-actions">
-        <button class="modal-btn modal-btn-cancel" id="reset-cancel-btn">Cancel</button>
-        <button class="modal-btn modal-btn-danger" id="reset-confirm-btn">Reset</button>
+        <button class="modal-btn modal-btn-cancel" id="reset-cancel-btn" data-i18n="cancel">Cancel</button>
+        <button class="modal-btn modal-btn-danger" id="reset-confirm-btn" data-i18n="reset">Reset</button>
       </div>
     </div>
   </div>
@@ -225,18 +226,18 @@
       <div class="lp-icon">
         <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M18 12h.01M8 16h8"/></svg>
       </div>
-      <h2>Keyboard Shortcuts</h2>
+      <h2 data-i18n="kbd.title">Keyboard Shortcuts</h2>
       <div class="kbd-grid">
-        <span class="kbd-key">Space</span><span class="kbd-desc">Flip card</span>
-        <span class="kbd-key">← / →</span><span class="kbd-desc">Previous / Next card</span>
-        <span class="kbd-key">↑ / ↓</span><span class="kbd-desc">Flip card</span>
-        <span class="kbd-key">1 / 2 / 3</span><span class="kbd-desc">Select quiz option</span>
-        <span class="kbd-key">K / M</span><span class="kbd-desc">Mark / Unmark Known</span>
-        <span class="kbd-key">G</span><span class="kbd-desc">Open Grid Progress Chart</span>
-        <span class="kbd-key">S</span><span class="kbd-desc">Play pronunciation</span>
-        <span class="kbd-key">?</span><span class="kbd-desc">Toggle shortcut guide</span>
+        <span class="kbd-key">Space</span><span class="kbd-desc" data-i18n="kbd.flip">Flip card</span>
+        <span class="kbd-key">← / →</span><span class="kbd-desc" data-i18n="kbd.nav">Previous / Next card</span>
+        <span class="kbd-key">↑ / ↓</span><span class="kbd-desc" data-i18n="kbd.flip">Flip card</span>
+        <span class="kbd-key">1 / 2 / 3</span><span class="kbd-desc" data-i18n="kbd.quiz">Select quiz option</span>
+        <span class="kbd-key">K / M</span><span class="kbd-desc" data-i18n="kbd.mark">Mark / Unmark Known</span>
+        <span class="kbd-key">G</span><span class="kbd-desc" data-i18n="kbd.grid">Open Grid Progress Chart</span>
+        <span class="kbd-key">S</span><span class="kbd-desc" data-i18n="kbd.sound">Play pronunciation</span>
+        <span class="kbd-key">?</span><span class="kbd-desc" data-i18n="kbd.help">Toggle shortcut guide</span>
       </div>
-      <button class="modal-btn modal-btn-cancel" id="kbd-close-btn" style="width:100%">Got it!</button>
+      <button class="modal-btn modal-btn-cancel" id="kbd-close-btn" style="width:100%" data-i18n="kbd.close">Got it!</button>
     </div>
   </div>
 
@@ -246,15 +247,15 @@
       <div class="grid-modal-header">
         <h2 id="grid-modal-title">Progress Chart</h2>
         <div class="grid-filter-pills" id="grid-filter-pills">
-          <button class="grid-filter-pill active" data-filter="all" type="button">All</button>
-          <button class="grid-filter-pill" data-filter="known" type="button">Mastered</button>
-          <button class="grid-filter-pill" data-filter="unmastered" type="button">To learn</button>
+          <button class="grid-filter-pill active" data-filter="all" type="button" data-i18n="grid.all">All</button>
+          <button class="grid-filter-pill" data-filter="known" type="button" data-i18n="grid.known">Mastered</button>
+          <button class="grid-filter-pill" data-filter="unmastered" type="button" data-i18n="grid.todo">To learn</button>
         </div>
       </div>
       <div class="grid-matrix" id="grid-matrix"></div>
       <div class="grid-footer">
         <span id="grid-stats-label">0 / 0 Mastered</span>
-        <button class="grid-close-btn-center" id="grid-close-bottom-btn" type="button">Close</button>
+        <button class="grid-close-btn-center" id="grid-close-bottom-btn" type="button" data-i18n="grid.close">Close</button>
       </div>
     </div>
   </div>
