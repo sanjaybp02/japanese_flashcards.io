@@ -31,8 +31,8 @@ with sync_playwright() as p:
         # layout
         check(f"{tag} no horizontal scroll", not pg.evaluate("document.documentElement.scrollWidth>innerWidth"))
         check(f"{tag} one top-bar row", pg.evaluate("(()=>{const a=document.querySelector('.brand').getBoundingClientRect(),c=document.querySelector('.top-actions').getBoundingClientRect();return Math.abs(a.top-c.top)<30})()"))
-        small = pg.evaluate("""()=>[...document.querySelectorAll('button:not([style*="display:none"]),.tab-btn')].filter(e=>e.offsetParent&&e.getBoundingClientRect().width>0&&!(e.closest('.login-prompt')&&!e.closest('.login-prompt.visible'))).map(e=>{const r=e.getBoundingClientRect();return [e.id||e.className,Math.round(r.width),Math.round(r.height)]}).filter(x=>x[1]<40||x[2]<40)""")
-        check(f"{tag} tap targets >=40px", not small, str(small))
+        small = pg.evaluate("""()=>[...document.querySelectorAll('button:not([style*="display:none"]),.tab-btn')].filter(e=>e.offsetParent&&e.getBoundingClientRect().width>0&&!(e.closest('.login-prompt')&&!e.closest('.login-prompt.visible'))).map(e=>{const r=e.getBoundingClientRect();return [e.id||e.className,Math.round(r.width),Math.round(r.height)]}).filter(x=>x[1]<36||x[2]<36)""")
+        check(f"{tag} tap targets >=36px", not small, str(small))
         # tap flips
         pg.tap("#card-scene"); pg.wait_for_timeout(700)
         check(f"{tag} tap flips card", pg.evaluate("document.getElementById('card-inner').classList.contains('flipped')"))

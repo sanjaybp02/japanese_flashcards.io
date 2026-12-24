@@ -854,3 +854,28 @@ html[data-theme="dark"] { --wrong-line: #FF7B62; }
 .today-btn { font-weight: 700; }
 /* Horizontal drags belong to the card swipe; vertical pans still scroll the page. */
 .card-scene { touch-action: pan-y; will-change: auto; }
+
+/* ═══ Phones, compact pass: everything one step smaller; hit areas stay ≥36px ═══ */
+@media (max-width: 599px) and (orientation: portrait) {
+  :root { --ctl: 48px; --ctl-sm: 38px; --ctl-icon: 38px; }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .topbar { gap: 8px; }
+  .brand-name { font-size: 1rem; }
+  .mode-toggle-compact { padding: 3px; }
+  .mode-btn { min-height: 36px; font-size: .8rem; font-weight: 600; padding: 0 10px; }
+  .mode-btn svg { width: 15px; height: 15px; }
+  .tab-btn, .tab-btn.active { min-height: 38px; font-size: .8rem; }
+  .tab-btn.active .tab-label { font-size: .8rem; }
+  .tab-btn { min-width: 36px; }
+  .nav-btn { width: 48px; height: 48px; }
+  .mark-btn { min-height: 48px; font-size: .9rem; }
+  .sec-btn { min-height: 46px; font-size: .66rem; font-weight: 600; }
+  .sec-btn svg { width: 16px; height: 16px; }
+  .card-badge { font-size: .6rem; padding: 3px 10px; }
+  .card-char { font-size: clamp(4.2rem, min(26vw, 15dvh), 6.6rem); font-weight: 700; }
+  .back-char { font-size: clamp(3.2rem, min(20vw, 11dvh), 5rem); }
+  .card-hint { font-size: .72rem; }
+  .pos-label, #pos-label { font-size: .85rem; }
+  .card-scene { height: clamp(250px, 68vw, 300px); }
+  .quiz-option-btn { min-height: 44px; font-size: .9rem; }
+}
