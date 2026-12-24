@@ -215,6 +215,31 @@ with sync_playwright() as p:
     check("invalid goal falls back to 20", pg.inner_text("#goal-text").strip() == "0/20")
     ctx.close()
 
+    # ── Swipe: the card follows the finger, springs back, or commits ──
+    ctx = b.new_context(**p.devices["iPhone 13"], service_workers="block")
+    ctx.add_init_script("localStorage.setItem('kana-skip-sync','true');")
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(BASE + "/index.html"); pg.wait_for_timeout(1500)
+    cdp = ctx.new_cdp_session(pg)
+    tp = lambda x, y=400: [{"x": x, "y": y, "id": 0}]
+    def touch(t, pts): cdp.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": pts})
+    cs = lambda: pg.evaluate("document.getElementById('card-scene').style.transform")
+    touch("touchStart", tp(300))
+    for i in range(1, 9): touch("touchMove", tp(300 - i * 18))
+    check("card follows the finger while dragging", "translateX(-144px)" in cs(), cs())
+    touch("touchEnd", []); pg.wait_for_timeout(700)
+    check("a long drag commits to the next card", pg.inner_text("#pos-label").startswith("2 /"), pg.inner_text("#pos-label"))
+    check("card settles back to rest after the swipe", cs() == "", cs())
+    touch("touchStart", tp(200))
+    for i in range(1, 5): touch("touchMove", tp(200 + i * 8))
+    touch("touchEnd", []); pg.wait_for_timeout(500)
+    check("a short drag springs back without changing card", pg.inner_text("#pos-label").startswith("2 /") and cs() == "", (pg.inner_text("#pos-label"), cs()))
+    touch("touchStart", tp(200))
+    for i in range(1, 6): touch("touchMove", tp(203, 400 + i * 12))
+    check("a vertical drag does not move the card", cs() == "", cs())
+    touch("touchEnd", []); pg.wait_for_timeout(300)
+    check("no page errors (swipe)", not errs, errs); ctx.close()
+
     # ── Phone: five-button row fits ──
     for w, h in ((320, 640), (390, 844)):
         ctx, pg, errs = new_page(b, w, h)

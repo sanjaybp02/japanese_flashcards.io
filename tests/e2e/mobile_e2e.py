@@ -113,7 +113,7 @@ with sync_playwright() as p:
     check("service worker active", pg.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)"))
     vp = pg.evaluate("document.querySelector('meta[name=viewport]').content")
     check("viewport allows pinch zoom (accessibility)", "user-scalable=no" not in vp and "maximum-scale" not in vp, vp)
-    check("card tap does not trigger double-tap zoom", pg.evaluate("getComputedStyle(document.getElementById('card-scene')).touchAction") == "manipulation")
+    check("card tap does not trigger double-tap zoom", pg.evaluate("getComputedStyle(document.getElementById('card-scene')).touchAction") in ("manipulation", "pan-y"))
     pg.reload(); pg.wait_for_timeout(1500)
     ctx.set_offline(True); pg.reload(); pg.wait_for_timeout(1500)
     check("offline reload renders card", pg.evaluate("!!document.getElementById('front-char').textContent"))

@@ -831,3 +831,26 @@ html[data-theme="dark"] { --wrong-line: #FF7B62; }
 .login-box:focus { outline: none; }
 /* The account dropdown hangs below the top bar and must paint above the page content that follows it */
 .topbar { position: relative; z-index: 60; }
+
+/* ═══ Phones: lighter, smaller type so the card, not the chrome, is the focus ═══ */
+@media (max-width: 599px), (max-height: 520px) and (orientation: landscape) and (max-width: 999px) {
+  .mode-btn { font-size: .86rem; font-weight: 600; gap: 6px; }
+  .mode-btn svg { width: 16px; height: 16px; }
+  .card-badge { font-size: .64rem; font-weight: 700; letter-spacing: .08em; }
+  .card-char, .back-char { font-weight: 700; }
+  .card-hint { font-size: .76rem; }
+  .mark-btn { font-weight: 700; font-size: .95rem; box-shadow: 0 6px 14px -9px rgba(207,59,37,.6); }
+  .quiz-option-btn { font-weight: 600; }
+  .tab-btn { font-weight: 600; }
+}
+@media (max-width: 599px) {
+  .mode-btn { min-height: 40px; }
+  .card-badge { padding: 4px 11px; }
+  .card-char { font-size: clamp(5rem, min(30vw, 17dvh), 8rem); }
+  .back-char { font-size: clamp(3.6rem, min(22vw, 12dvh), 6rem); }
+  body.mode-revision-active .back-char { font-size: clamp(3rem, min(18vw, 9dvh), 5rem); }
+  .mark-btn { min-height: max(var(--ctl), 50px); }
+}
+.today-btn { font-weight: 700; }
+/* Horizontal drags belong to the card swipe; vertical pans still scroll the page. */
+.card-scene { touch-action: pan-y; will-change: auto; }

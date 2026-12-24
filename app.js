@@ -1680,22 +1680,38 @@ cardScene.addEventListener("mouseleave", () => {
 });
 
 // ─── Navigate ────────────────────────────────────────────────────
-function goTo(dir){
-  if(animating)return;
-  const next=idx+dir;
-  if(next<0||next>=deck.length)return;
-  animating=true;
-  cardInner.classList.add("animating");
-  setTimeout(()=>{
-    cardInner.classList.add("instant"); // no spin-back while the new card slides in
-    flipped=false; idx=next; currentQuiz=null; render();
-    cardInner.classList.remove("animating");
-    setTimeout(()=>cardInner.classList.remove("instant"), 120);
-    const cls = dir > 0 ? "slide-next" : "slide-prev";
-    cardScene.classList.remove("slide-next","slide-prev"); void cardScene.offsetWidth; cardScene.classList.add(cls);
-    setTimeout(()=>cardScene.classList.remove(cls), 420);
-    setTimeout(()=>{animating=false;},50);
-  },180);
+// Every way of changing card (swipe, buttons, arrow keys) uses the same motion: the current card
+// leaves in the direction of travel, the next one is rendered off-screen and glides in. Nothing
+// fades to blank, so it reads as one card replacing another rather than a reload.
+const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function cardTransition(ms, ease){ cardScene.style.transition = `transform ${ms}ms ${ease}, opacity ${ms}ms ease`; }
+function snapBack(){
+  cardTransition(260, "cubic-bezier(.2,.9,.3,1.2)");
+  cardScene.style.transform = ""; cardScene.style.opacity = "";
+  setTimeout(() => { cardScene.style.transition = ""; }, 280);
+}
+function goTo(dir, fromX){
+  if(animating) return;
+  const next = idx + dir;
+  if(next < 0 || next >= deck.length){ snapBack(); return; }
+  animating = true;
+  cardScene.style.animation = "none";   // the entrance animation would otherwise override inline motion
+  const go = () => { flipped = false; idx = next; currentQuiz = null; render(); };
+  if(reduceMotion()){ go(); setTimeout(() => { animating = false; }, 50); return; }
+  const out = dir > 0 ? -1 : 1;
+  cardTransition(170, "cubic-bezier(.4,0,1,1)");
+  cardScene.style.transform = `translateX(${out * 115}%) rotate(${out * 9}deg)`; cardScene.style.opacity = "0";
+  setTimeout(() => {
+    cardInner.classList.add("instant");           // new card appears face-up-side without a spin-back
+    go();
+    cardScene.style.transition = "none";
+    cardScene.style.transform = `translateX(${-out * 70}px) scale(.94)`; cardScene.style.opacity = "0";
+    void cardScene.offsetWidth;
+    cardTransition(300, "cubic-bezier(.2,.8,.2,1)");
+    cardScene.style.transform = ""; cardScene.style.opacity = "";
+    setTimeout(() => { animating = false; }, 60);
+    setTimeout(() => { cardScene.style.transition = ""; cardInner.classList.remove("instant"); }, 330);
+  }, 175);
 }
 
 function vibrate(pattern){
@@ -1720,24 +1736,50 @@ function speakerClick(btn){
 speakerBack.addEventListener("click", speakerClick(speakerBack));
 
 // ─── Touch swipe ─────────────────────────────────────────────────
-let tx=0,ty=0,tt=0,touchHandled=false,touchTimer=0;
+// The card tracks the finger (with a slight tilt), then either flies off and the next card glides in,
+// or springs back. A short flick commits even if it is not far; the ends of the deck resist.
+let tx=0,ty=0,tt=0,touchHandled=false,touchTimer=0,dragging=false,dragDead=false;
 // The flag only has to outlive the synthetic click a touch generates (a few hundred ms);
 // clearing it afterwards stops a stale flag from swallowing the first real mouse click
 // on laptops that have both a touchscreen and a mouse.
 function markTouchHandled(){ touchHandled=true; clearTimeout(touchTimer); touchTimer=setTimeout(()=>{touchHandled=false;},700); }
+const noSwipeTarget = e => e.target.closest(".speaker-btn") || e.target.closest(".quiz-container");
 cardScene.addEventListener("touchstart",e=>{
-  if(e.target.closest(".speaker-btn") || e.target.closest(".quiz-container")) return;
-  tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now();
+  if(noSwipeTarget(e)) return;
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now(); dragging=false; dragDead=false;
 },{passive:true});
+cardScene.addEventListener("touchmove",e=>{
+  if(noSwipeTarget(e) || dragDead || animating) return;
+  const dx=e.touches[0].clientX-tx, dy=e.touches[0].clientY-ty;
+  if(!dragging){
+    if(Math.abs(dy)>10 && Math.abs(dy)>Math.abs(dx)){ dragDead=true; return; }   // vertical scroll: leave it alone
+    if(Math.abs(dx)<8 || Math.abs(dx)<Math.abs(dy)*1.2) return;
+    dragging=true; cardScene.style.animation="none"; cardScene.style.transition="none";
+  }
+  e.preventDefault();
+  const atEdge = (dx>0 && idx===0) || (dx<0 && idx===deck.length-1);
+  const x = atEdge ? dx*0.22 : dx;
+  cardScene.style.transform=`translateX(${x}px) rotate(${x/28}deg)`;
+  cardScene.style.opacity=String(1-Math.min(Math.abs(x)/520,.3));
+},{passive:false});
+cardScene.addEventListener("touchcancel",()=>{ if(dragging){ dragging=false; snapBack(); } });
 cardScene.addEventListener("touchend",e=>{
-  if(e.target.closest(".speaker-btn") || e.target.closest(".quiz-container")) return;
+  if(noSwipeTarget(e)) return;
   const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty, dt=Date.now()-tt;
-  if(dt<300&&Math.abs(dx)<10&&Math.abs(dy)<10){
+  const wasDragging=dragging; dragging=false;
+  if(!wasDragging && dt<300&&Math.abs(dx)<10&&Math.abs(dy)<10){
     markTouchHandled(); e.preventDefault();
     flipped=!flipped; playFX("flip"); render();
-  } else if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<500){
-    markTouchHandled(); e.preventDefault();
+    return;
+  }
+  const horizontal = Math.abs(dx)>Math.abs(dy)*1.5;
+  const commit = horizontal && (Math.abs(dx)>70 || (Math.abs(dx)>40 && dt<350));
+  if(commit){
+    markTouchHandled(); e.preventDefault(); vibrate(8);
     goTo(dx<0?1:-1);
+  } else if(wasDragging){
+    markTouchHandled(); e.preventDefault();
+    snapBack();
   }
 },{passive:false});
 
