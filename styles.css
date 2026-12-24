@@ -503,3 +503,88 @@ html.lang-anim .app { animation: langSwap .35s ease both; }
 }
 
 .card-inner.instant { transition: opacity .18s ease; }
+
+/* ───────────────────────── Responsive scale ─────────────────────────
+   Controls, card and glyph follow the screen instead of fixed pixel sizes.
+   Phones/tablets scale with viewport height (dvh) and width; desktop scales the whole layout in steps. */
+:root {
+  --ctl: clamp(48px, 6.9dvh, 62px);     /* primary action height (nav circles + Mark Known) */
+  --ctl-sm: clamp(44px, 5.4dvh, 52px);  /* secondary buttons, deck chips */
+  --ctl-icon: clamp(40px, 5.2dvh, 48px);/* top-bar round buttons */
+}
+.icon-btn, .account-btn { width: var(--ctl-icon); height: var(--ctl-icon); }
+.nav-btn { width: var(--ctl); height: var(--ctl); }
+.mark-btn { min-height: var(--ctl); font-size: clamp(1rem, 2.1dvh, 1.2rem); }
+.sec-btn, .tab-btn { min-height: var(--ctl-sm); }
+.mode-btn { min-height: clamp(40px, 5dvh, 48px); }
+.card-scene { height: clamp(280px, min(86vw, 40dvh), 460px); }
+body.mode-revision-active .card-scene { height: clamp(380px, min(104vw, 50dvh), 520px); }
+.card-char { font-size: clamp(5.5rem, min(38vw, 19dvh), 11rem); }
+.back-char { font-size: clamp(4rem, min(26vw, 13dvh), 7.5rem); }
+body.mode-revision-active .back-char { font-size: clamp(3.4rem, min(22vw, 11dvh), 6rem); }
+.speaker-btn { width: clamp(44px, 5.6dvh, 54px); height: clamp(44px, 5.6dvh, 54px); }
+.quiz-option-btn { min-height: clamp(46px, 5.8dvh, 58px); }
+
+/* Small phones: keep the whole top bar on one row */
+@media (max-width: 400px) {
+  .top-actions { gap: 6px; }
+  .brand { gap: 8px; }
+  .brand-name { font-size: 16px; }
+  .app { gap: 12px; }
+}
+
+/* Tablets (portrait): keep the card in a comfortable ratio and let controls breathe */
+@media (min-width: 600px) and (max-width: 999px) {
+  .app { max-width: 600px; }
+  .nav-btn { width: max(var(--ctl), 60px); height: max(var(--ctl), 60px); }
+  .mark-btn { min-height: max(var(--ctl), 60px); }
+}
+
+/* Laptops: tighter side panels so the card keeps its width */
+@media (min-width: 1000px) {
+  :root { --ctl: 58px; --ctl-sm: 46px; --ctl-icon: 44px; }
+  .card-scene { height: 420px; }
+  body.mode-revision-active .card-scene { height: 460px; }
+  .card-char { font-size: 11rem; }
+  .back-char { font-size: 8rem; }
+  body.mode-revision-active .back-char { font-size: 6rem; }
+  .mark-btn { font-size: 1.1rem; }
+}
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .app { grid-template-columns: 220px minmax(0, 1fr) 240px; gap: 20px; }
+  .deck-row { padding: 10px; gap: 10px; }
+  .deck-glyph { width: 40px; height: 40px; font-size: 1.25rem; }
+  .today-card { padding: 14px; }
+  .today-num { font-size: 2.1rem; }
+  .ring { width: 64px; height: 64px; } .ring::before { inset: 8px; }
+  .mode-toggle-compact { min-width: 280px; }
+}
+
+/* Large monitors: scale the whole desktop layout up so controls keep the same proportion to the screen */
+@media (min-width: 1500px) and (min-height: 950px)  { .app { zoom: 1.1; } }
+@media (min-width: 1700px) and (min-height: 1040px) { .app { zoom: 1.25; } }
+@media (min-width: 2200px) and (min-height: 1300px) { .app { zoom: 1.5; } }
+@media (min-width: 2500px) and (min-height: 1400px) { .app { zoom: 1.65; } }
+/* Short laptop screens: shrink the card a little so everything fits without scrolling */
+@media (min-width: 1000px) and (max-height: 820px) {
+  .card-scene { height: clamp(320px, 46dvh, 380px); }
+  body.mode-revision-active .card-scene { height: clamp(380px, 54dvh, 430px); }
+  .card-char { font-size: clamp(7rem, 24dvh, 9.5rem); }
+}
+@media (min-width: 1000px) and (max-height: 820px) {
+  body { padding-top: 12px; padding-bottom: 16px; }
+  .app { gap: 14px 24px; }
+  .stage { gap: 10px; }
+  body.mode-revision-active .card-scene { height: clamp(330px, 46dvh, 380px); }
+  body.mode-revision-active .back-char { font-size: clamp(3.2rem, 9dvh, 4.6rem); }
+  .quiz-option-btn { min-height: 42px; }
+  .quiz-container { gap: 6px; }
+  .controls { gap: 10px; }
+}
+@media (max-width: 599px) {
+  .app { gap: 12px; }
+  .stage { gap: 12px; }
+  body.mode-revision-active .card-scene { height: clamp(350px, min(98vw, 45dvh), 520px); }
+  body.mode-revision-active .quiz-option-btn { min-height: clamp(44px, 5.2dvh, 54px); }
+  body.mode-revision-active .quiz-container { gap: 6px; }
+}
